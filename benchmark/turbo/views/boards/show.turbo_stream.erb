@@ -1,0 +1,12 @@
+<% case @kind
+   when "update", "morph" %>
+<%= turbo_stream.update "orders", method: (@kind == "morph" ? :morph : nil) do %><%= render "boards/rows", rows: @rows %><% end %>
+<% when "replace" %>
+<%= turbo_stream.replace "order_#{@change}", partial: "boards/row", locals: { row: @rows.fetch(@change - 1) } %>
+<% when "status" %>
+<%= turbo_stream.update "status_#{@change}" do %><%= @rows.fetch(@change - 1).status %><% end %>
+<% when "individual" %>
+<% @extra.each do |row| %><%= turbo_stream.append "orders", partial: "boards/row", locals: { row: row } %><% end %>
+<% when "batch" %>
+<%= turbo_stream.append "orders" do %><%= render "boards/rows", rows: @extra %><% end %>
+<% end %>

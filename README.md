@@ -2,7 +2,7 @@
 
 FastErb is an experimental Ruby gem for Rails 8.1 applications that spend a large share of request time rendering ERB. It speeds up repeated partials, HTML escaping, view helpers, and Turbo responses. Existing templates keep their normal Rails syntax.
 
-[Installation](#installation) · [How it works](docs/architecture.md) · [Production workloads](docs/production.md) · [Benchmark report](docs/benchmarks.md) · [Development](#development)
+[Installation](#installation) · [How it works](docs/architecture.md) · [Production workloads](docs/production.md) · [Turbo audit](docs/turbo-audit.md) · [Benchmark report](docs/benchmarks.md) · [Development](#development)
 
 ## What changes
 
@@ -19,6 +19,10 @@ If each row renders five more partials, a list of 8,400 users requires 50,400 ro
 Helpers can dominate rendering time even when a view has no partials. FastErb also handles common calls to `link_to`, `number_to_currency`, `time_tag`, and Turbo helpers independently of loop compilation.
 
 ## Measured performance
+
+### Turbo Frames and Streams
+
+In a simulated catch-up after reconnect, sending 1,200 new rows in one append reduced median dispatch-to-DOM time from **333.2 ms to 19.6 ms** on stock Turbo in Chromium. All incoming IDs were unique. The next animation callback came at 33.3 ms. The [Turbo audit](docs/turbo-audit.md) separates Rails time, payload size, DOM work and lifecycle events, and explains when combining actions changes behavior. The [broadcast guide](docs/turbo-broadcast.md) covers sharing authorized output across recipients.
 
 ### Paginated order list
 

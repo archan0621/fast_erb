@@ -1,0 +1,6 @@
+{
+  "name": "fast-erb-turbo-audit",
+  "private": true,
+  "scripts": { "test": "node behavior.cjs", "benchmark": "node browser.cjs" },
+  "devDependencies": { "playwright-core": "1.53.1" }
+}

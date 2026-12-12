@@ -1,0 +1,1662 @@
+{
+  "ruby": "ruby 3.2.2 (2023-03-30 revision e51014f9c0) [arm64-darwin24]",
+  "rails": "8.1.2",
+  "turbo": "2.0.23",
+  "compiler": "ActionView::Template::Handlers::ERB::Erubi",
+  "per_group": 16,
+  "groups": 8,
+  "samples": 30,
+  "refresh_bytes": 91,
+  "records": [
+    {
+      "mode": "shared",
+      "sample": -3,
+      "ms": 10.090000003576279,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": -3,
+      "ms": 41.71099999547005,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": -3,
+      "ms": 1.8550000190734863,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": -3,
+      "ms": 7.912999987602234,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": -3,
+      "ms": 2.0789999961853027,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": -2,
+      "ms": 28.567999988794327,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": -2,
+      "ms": 1.992000013589859,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": -2,
+      "ms": 7.885000020265579,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": -2,
+      "ms": 2.3900000154972076,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": -2,
+      "ms": 0.4569999873638153,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": -1,
+      "ms": 2.1839999854564667,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": -1,
+      "ms": 7.698000013828278,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": -1,
+      "ms": 1.8619999885559082,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": -1,
+      "ms": 0.4309999942779541,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": -1,
+      "ms": 28.67899999022484,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 0,
+      "ms": 7.773000001907349,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 0,
+      "ms": 2.497999995946884,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 0,
+      "ms": 0.5459999740123749,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 0,
+      "ms": 29.225000023841858,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 0,
+      "ms": 1.893999993801117,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 1,
+      "ms": 2.479000002145767,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 1,
+      "ms": 0.617000013589859,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 1,
+      "ms": 27.828999996185303,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 1,
+      "ms": 1.6410000026226044,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 1,
+      "ms": 8.95100000500679,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 2,
+      "ms": 0.4569999873638153,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 2,
+      "ms": 30.349999994039536,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 2,
+      "ms": 1.8009999990463257,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 2,
+      "ms": 8.741999983787537,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 2,
+      "ms": 2.88400000333786,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 3,
+      "ms": 29.624000012874603,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 3,
+      "ms": 1.7120000123977661,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 3,
+      "ms": 8.050999999046326,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 3,
+      "ms": 1.8849999904632568,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 3,
+      "ms": 0.8319999873638153,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 4,
+      "ms": 1.99099999666214,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 4,
+      "ms": 8.357999980449677,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 4,
+      "ms": 2.0530000030994415,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 4,
+      "ms": 0.6099999845027924,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 4,
+      "ms": 28.45100000500679,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 5,
+      "ms": 7.745000004768372,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 5,
+      "ms": 1.7120000123977661,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 5,
+      "ms": 0.49799999594688416,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 5,
+      "ms": 29.115000009536743,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 5,
+      "ms": 1.56700000166893,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 6,
+      "ms": 1.6900000274181366,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 6,
+      "ms": 1.030000001192093,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 6,
+      "ms": 28.176999986171722,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 6,
+      "ms": 1.6690000295639038,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 6,
+      "ms": 8.574000000953674,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 7,
+      "ms": 0.5520000159740448,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 7,
+      "ms": 27.935999989509583,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 7,
+      "ms": 2.229999989271164,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 7,
+      "ms": 8.039000004529953,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 7,
+      "ms": 2.1379999816417694,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 8,
+      "ms": 27.634999990463257,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 8,
+      "ms": 1.7139999866485596,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 8,
+      "ms": 7.687999993562698,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 8,
+      "ms": 2.4650000035762787,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 8,
+      "ms": 0.6620000004768372,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 9,
+      "ms": 2.1399999856948853,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 9,
+      "ms": 8.351999998092651,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 9,
+      "ms": 2.113999992609024,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "shared",
+      "sample": 9,
+      "ms": 0.5569999814033508,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1892,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 9,
+      "ms": 29.227999985218048,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30272,
+      "modeled_bytes": 30272
+    },
+    {
+      "mode": "private",
+      "sample": 10,
+      "ms": 7.412000000476837,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 10,
+      "ms": 2.4680000245571136,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 10,
+      "ms": 0.5489999949932098,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 10,
+      "ms": 29.30399999022484,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 10,
+      "ms": 2.458999991416931,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 11,
+      "ms": 2.0740000009536743,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 11,
+      "ms": 0.4650000035762787,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 11,
+      "ms": 28.134999990463257,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 11,
+      "ms": 1.7120000123977661,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 11,
+      "ms": 8.017000019550323,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 12,
+      "ms": 0.47200000286102295,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 12,
+      "ms": 28.162000000476837,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 12,
+      "ms": 1.8039999902248383,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 12,
+      "ms": 8.011999994516373,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 12,
+      "ms": 2.595999985933304,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 13,
+      "ms": 28.326999992132187,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 13,
+      "ms": 1.815999984741211,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 13,
+      "ms": 8.493000000715256,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 13,
+      "ms": 2.141999989748001,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 13,
+      "ms": 0.4729999899864197,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 14,
+      "ms": 1.9780000150203705,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 14,
+      "ms": 8.006000012159348,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 14,
+      "ms": 2.231000006198883,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 14,
+      "ms": 0.511000007390976,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 14,
+      "ms": 28.091000020503998,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 15,
+      "ms": 8.150000005960464,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 15,
+      "ms": 2.0060000121593475,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 15,
+      "ms": 0.4659999907016754,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 15,
+      "ms": 31.47400000691414,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 15,
+      "ms": 2.344999998807907,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 16,
+      "ms": 1.7619999945163727,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 16,
+      "ms": 0.839000016450882,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 16,
+      "ms": 27.766999989748,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 16,
+      "ms": 1.6459999978542328,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 16,
+      "ms": 8.95100000500679,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 17,
+      "ms": 0.5530000030994415,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 17,
+      "ms": 28.660999983549118,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 17,
+      "ms": 1.6579999923706055,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 17,
+      "ms": 8.121999979019165,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 17,
+      "ms": 1.8009999990463257,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 18,
+      "ms": 29.28600001335144,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 18,
+      "ms": 1.6319999992847443,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 18,
+      "ms": 8.810000002384186,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 18,
+      "ms": 2.189999997615814,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 18,
+      "ms": 0.5870000123977661,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 19,
+      "ms": 2.064999997615814,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 19,
+      "ms": 8.640000015497208,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 19,
+      "ms": 2.152999997138977,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 19,
+      "ms": 0.5519999861717224,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 19,
+      "ms": 29.607999980449677,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 20,
+      "ms": 8.199999988079071,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 20,
+      "ms": 1.7759999930858612,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 20,
+      "ms": 0.48899999260902405,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 20,
+      "ms": 29.6879999935627,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 20,
+      "ms": 1.780000001192093,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 21,
+      "ms": 2.516999989748001,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 21,
+      "ms": 0.4880000054836273,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 21,
+      "ms": 28.64300000667572,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 21,
+      "ms": 1.6180000007152557,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 21,
+      "ms": 7.966000020503998,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 22,
+      "ms": 0.5170000195503235,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 22,
+      "ms": 28.633000016212463,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 22,
+      "ms": 1.6019999980926514,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 22,
+      "ms": 8.342999994754791,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 22,
+      "ms": 1.99099999666214,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 23,
+      "ms": 28.08100000023842,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 23,
+      "ms": 1.6820000112056732,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 23,
+      "ms": 8.178000003099442,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 23,
+      "ms": 2.4339999854564667,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 23,
+      "ms": 0.7249999940395355,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 24,
+      "ms": 2.1010000109672546,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 24,
+      "ms": 8.435000002384186,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 24,
+      "ms": 2.00900000333786,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 24,
+      "ms": 0.5550000071525574,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 24,
+      "ms": 27.94599997997284,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 25,
+      "ms": 8.43699997663498,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 25,
+      "ms": 2.295999974012375,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 25,
+      "ms": 0.5840000212192535,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 25,
+      "ms": 29.585999995470047,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 25,
+      "ms": 2.1180000007152557,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 26,
+      "ms": 1.893999993801117,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 26,
+      "ms": 0.8819999992847443,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 26,
+      "ms": 27.609999984502792,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 26,
+      "ms": 1.9280000030994415,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 26,
+      "ms": 7.895999997854233,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 27,
+      "ms": 0.5320000052452087,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 27,
+      "ms": 29.659000009298325,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 27,
+      "ms": 1.81700000166893,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 27,
+      "ms": 8.655000001192093,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 27,
+      "ms": 2.074999988079071,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 28,
+      "ms": 29.040000021457672,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 28,
+      "ms": 1.649999976158142,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 28,
+      "ms": 7.715000003576279,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 28,
+      "ms": 2.0039999783039093,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 28,
+      "ms": 0.5699999928474426,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared_jobs",
+      "sample": 29,
+      "ms": 2.5029999911785126,
+      "renders": 8,
+      "jobs": 8,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private",
+      "sample": 29,
+      "ms": 7.940999984741211,
+      "renders": 128,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "reuse_html",
+      "sample": 29,
+      "ms": 2.6570000052452087,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "shared",
+      "sample": 29,
+      "ms": 0.46799999475479126,
+      "renders": 8,
+      "jobs": 0,
+      "messages": 8,
+      "adapter_bytes": 1900,
+      "modeled_bytes": 30400
+    },
+    {
+      "mode": "private_jobs",
+      "sample": 29,
+      "ms": 28.180999994277954,
+      "renders": 128,
+      "jobs": 128,
+      "messages": 128,
+      "adapter_bytes": 30400,
+      "modeled_bytes": 30400
+    }
+  ]
+}

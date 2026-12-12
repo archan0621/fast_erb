@@ -5,3 +5,6 @@
 /ext/fast_erb/*.so
 /.bundle/
 /pkg/
+
+/vendor/upstream/
+/benchmark/turbo/node_modules/
