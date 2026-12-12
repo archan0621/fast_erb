@@ -1,0 +1,7 @@
+/ext/fast_erb/Makefile
+/ext/fast_erb/mkmf.log
+/ext/fast_erb/*.o
+/ext/fast_erb/*.bundle
+/ext/fast_erb/*.so
+/.bundle/
+/pkg/

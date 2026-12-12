@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+module FastErb
+  ERBHandler = ActionView::Template::Handlers::ERB
+  IDENT = /[a-z][a-zA-Z0-9_]*/
+  PATH = %r{[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*}
+  # Only accept a single literal path and one simple local. Never insert
+  # arbitrary Ruby arguments into the generated method.
+  RENDER = /\A\s*render(?:\s+|(?<paren>\()\s*)
+            (?:(?<hash>partial:)\s*)?(?<quote>["'])(?<path>#{PATH})\k<quote>\s*,\s*
+            (?(<hash>)locals:\s*\{\s*) (?<key>#{IDENT}):\s*(?<arg>#{IDENT})?\s*
+            (?(<hash>)\}\s*) (?(<paren>)\)\s*)\z/x
+
+  # Keep the original Erubi loop intact as the fallback. Observe Erubi tokens
+  # rather than searching for code inside HTML, comments or quoted strings.
+  class Compiler < ERBHandler::Erubi
+    EACH = /\A\s*(?<rows>@?#{IDENT})\.each\s+do\s*\|(?<item>#{IDENT})\|\s*\z/
+    Loop = Struct.new(:offset, :rows, :item, :prefix, :suffix, :call)
+
+    private
+
+    def add_code(code)
+      flush_newline_if_pending(src)
+      offset = src.length
+      super
+      if @loop&.call && code.strip == "end"
+        wrap_loop(@loop)
+      end
+      @loop = nil
+      if !@escape && (match = EACH.match(code))
+        @loop = Loop.new(offset, match[:rows], match[:item], +"", +"")
+      end
+    end
+
+    def add_text(text)
+      if @loop
+        (@loop.call ? @loop.suffix : @loop.prefix) << text
+      end
+      super
+    end
+
+    def add_expression(indicator, code)
+      if @loop
+        call = RENDER.match(code)
+        if !@loop.call && indicator == "=" && call && (call[:arg] || call[:key]) == @loop.item
+          @loop.call = call
+        else
+          @loop = nil
+        end
+      end
+      super
+    end
+
+    def wrap_loop(loop)
+      rows = loop.rows
+      path = loop.call[:path].dump
+      key = loop.call[:key].to_sym.inspect
+      # A bare name can be a helper. Never evaluate one to test eligibility.
+      guard = rows.start_with?("@") ? "" : "defined?(#{rows}) == 'local-variable' && "
+      call = "::FastErb.render_loop(self, @output_buffer, #{rows}, #{path}, #{key}, " \
+             "#{loop.prefix.dump}, #{loop.suffix.dump})"
+      src.insert(loop.offset, " unless #{guard}#{call};")
+      src << " end;"
+    end
+  end
+end

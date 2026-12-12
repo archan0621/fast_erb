@@ -1,0 +1,123 @@
+# frozen_string_literal: true
+
+module FastErb
+  module TurboHelpers
+    def self.install!
+      return unless defined?(::Turbo::Engine) && Gem.loaded_specs["turbo-rails"]&.version.to_s == "2.0.23"
+
+      if defined?(::Turbo::FramesHelper) && ::Turbo::FramesHelper.instance_method(:turbo_frame_tag).owner == ::Turbo::FramesHelper
+        ::Turbo::FramesHelper.prepend(Frames)
+      end
+      ActiveSupport.on_load(:turbo_streams_tag_builder) do
+        if instance_method(:turbo_stream_action_tag).owner == ::Turbo::Streams::ActionHelper &&
+           instance_method(:convert_to_turbo_stream_dom_id).owner == ::Turbo::Streams::ActionHelper &&
+           instance_method(:tag).owner == ActionView::Helpers::TagHelper
+          prepend Streams
+        end
+        if instance_method(:initialize).source_location&.first&.end_with?("/turbo/streams/tag_builder.rb")
+          prepend StreamFormats
+        end
+        if self < Streams && %i[action render_template update replace].all? { |name|
+          method = instance_method(name)
+          method.owner == self && method.source_location&.first&.end_with?("/turbo/streams/tag_builder.rb")
+        }
+          prepend BlockActions
+        end
+      end
+    end
+
+    # Custom elements normally go through TagBuilder#method_missing. Keep
+    # custom builders, src/target, model identifiers and attributes on that path.
+    module Frames
+      def turbo_frame_tag(*ids, src: nil, target: nil, **attributes, &block)
+        return super unless ids.length == 1 && src.nil? && target.nil? && attributes.empty?
+        id = ids.first
+        return super unless id.instance_of?(String) && !id.respond_to?(:to_key) && !id.respond_to?(:to_ary)
+        unless defined?(@_fast_erb_frame)
+          @_fast_erb_frame = method(:tag).owner == ActionView::Helpers::TagHelper &&
+                             method(:capture).owner == ActionView::Helpers::CaptureHelper &&
+                             tag.instance_of?(ActionView::Helpers::TagHelper::TagBuilder) &&
+                             !tag.class.method_defined?(:turbo_frame)
+        end
+        return super unless @_fast_erb_frame && tag.singleton_methods.empty?
+
+        # Array#join in Turbo takes a snapshot of the ID before capture.
+        escaped_id = ERB::Util.unwrapped_html_escape(ids.join("_"))
+        content = capture(tag, &block) if block
+        content = ERB::Util.unwrapped_html_escape(content) if content && !content.html_safe?
+        %(<turbo-frame id="#{escaped_id}">#{content}</turbo-frame>).html_safe
+      end
+    end
+
+    module StreamFormats
+      HTML = [:html].freeze
+      STREAM = [:turbo_stream, :html].freeze
+
+      def initialize(view_context)
+        # Turbo normally assigns formats |= [:html] for every new builder.
+        # Skip revalidating the same formats on stock Action View contexts.
+        return super unless ActionView::Base === view_context
+        lookup = view_context.lookup_context
+        return super unless lookup.instance_of?(ActionView::LookupContext)
+        unless lookup.instance_variable_defined?(:@_fast_erb_default_formats)
+          stock = view_context.method(:formats).owner == ActionView::Base &&
+                  view_context.method(:formats=).owner == ActionView::Base &&
+                  lookup.method(:formats=).owner == ActionView::LookupContext
+          return super if lookup.frozen?
+          lookup.instance_variable_set(:@_fast_erb_default_formats, stock)
+        end
+        return super unless lookup.instance_variable_get(:@_fast_erb_default_formats)
+        formats = lookup.formats
+        return super unless formats == HTML || formats == STREAM
+        @view_context = view_context
+      end
+    end
+
+    # In the block-only form Turbo would build and forward two more option
+    # hashes, then call capture. Keep Rails capture and a fresh builder.
+    module BlockActions
+      def update(target, content = nil, method: nil, **rendering, &block)
+        return super unless block && content.nil? && method.nil? && rendering.empty? && fast_erb_target?(target)
+        fast_erb_action(:update, target, @view_context.capture(&block))
+      end
+
+      def replace(target, content = nil, method: nil, **rendering, &block)
+        return super unless block && content.nil? && method.nil? && rendering.empty? && fast_erb_target?(target)
+        fast_erb_action(:replace, target, @view_context.capture(&block))
+      end
+
+      private
+
+      def fast_erb_target?(target)
+        target.instance_of?(String) && !target.respond_to?(:render_in) && !target.respond_to?(:to_key) &&
+          !target.respond_to?(:to_ary) && instance_of?(::Turbo::Streams::TagBuilder) && singleton_methods.empty?
+      end
+
+      def fast_erb_action(name, target, template)
+        escaped = ERB::Util.unwrapped_html_escape(target)
+        escaped = escaped.gsub('"', "&quot;") if escaped.include?('"')
+        %(<turbo-stream action="#{name}" target="#{escaped}"><template>#{template}</template></turbo-stream>).html_safe
+      end
+    end
+
+    module Streams
+      ACTIONS = %i[append prepend before after replace update remove].freeze
+
+      # Turbo still resolves renderables and captures blocks in render_template.
+      # Only combine the two fixed tags, preserving Turbo's template trust boundary.
+      def turbo_stream_action_tag(action, target: nil, targets: nil, template: nil, **attributes)
+        return super unless target.instance_of?(String) && targets.nil? && Symbol === action && ACTIONS.include?(action) &&
+                            (attributes.empty? || (attributes.size == 1 && attributes.key?(:method) && attributes[:method].nil?)) &&
+                            !target.respond_to?(:to_key) && !target.respond_to?(:to_ary) &&
+                            (template.nil? || String === template) && singleton_methods.empty?
+        escaped = ERB::Util.unwrapped_html_escape(target)
+        escaped = escaped.gsub('"', "&quot;") if escaped.include?('"')
+        if action == :remove
+          %(<turbo-stream action="remove" target="#{escaped}"></turbo-stream>).html_safe
+        else
+          %(<turbo-stream action="#{action}" target="#{escaped}"><template>#{template}</template></turbo-stream>).html_safe
+        end
+      end
+    end
+  end
+end
