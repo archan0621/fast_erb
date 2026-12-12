@@ -2,8 +2,12 @@
 
 module FastErb
   module TurboHelpers
+    PRE_CONTENT = ActionView::Helpers::TagHelper::PRE_CONTENT_STRINGS
+    DEFAULT_CONTENT = PRE_CONTENT.default_proc
+
     def self.install!
       return unless defined?(::Turbo::Engine) && Gem.loaded_specs["turbo-rails"]&.version.to_s == "2.0.23"
+      return unless DEFAULT_CONTENT&.source_location&.first&.end_with?("/helpers/tag_helper.rb")
 
       if defined?(::Turbo::FramesHelper) && ::Turbo::FramesHelper.instance_method(:turbo_frame_tag).owner == ::Turbo::FramesHelper
         ::Turbo::FramesHelper.prepend(Frames)
@@ -39,7 +43,8 @@ module FastErb
                              tag.instance_of?(ActionView::Helpers::TagHelper::TagBuilder) &&
                              !tag.class.method_defined?(:turbo_frame)
         end
-        return super unless @_fast_erb_frame && tag.singleton_methods.empty?
+        return super unless @_fast_erb_frame && tag.singleton_methods.empty? &&
+                            PRE_CONTENT.default_proc.equal?(DEFAULT_CONTENT) && !PRE_CONTENT.key?("turbo-frame")
 
         # Array#join in Turbo takes a snapshot of the ID before capture.
         escaped_id = ERB::Util.unwrapped_html_escape(ids.join("_"))
@@ -57,16 +62,13 @@ module FastErb
         # Turbo normally assigns formats |= [:html] for every new builder.
         # Skip revalidating the same formats on stock Action View contexts.
         return super unless ActionView::Base === view_context
+        # Two views can share a lookup context but override different setters.
         lookup = view_context.lookup_context
-        return super unless lookup.instance_of?(ActionView::LookupContext)
-        unless lookup.instance_variable_defined?(:@_fast_erb_default_formats)
-          stock = view_context.method(:formats).owner == ActionView::Base &&
-                  view_context.method(:formats=).owner == ActionView::Base &&
-                  lookup.method(:formats=).owner == ActionView::LookupContext
-          return super if lookup.frozen?
-          lookup.instance_variable_set(:@_fast_erb_default_formats, stock)
-        end
-        return super unless lookup.instance_variable_get(:@_fast_erb_default_formats)
+        return super unless lookup.instance_of?(ActionView::LookupContext) &&
+                            view_context.method(:formats).owner == ActionView::Base &&
+                            view_context.method(:formats=).owner == ActionView::Base &&
+                            lookup.method(:formats).owner == ActionView::LookupContext::Accessors &&
+                            lookup.method(:formats=).owner == ActionView::LookupContext
         formats = lookup.formats
         return super unless formats == HTML || formats == STREAM
         @view_context = view_context
@@ -78,25 +80,21 @@ module FastErb
     module BlockActions
       def update(target, content = nil, method: nil, **rendering, &block)
         return super unless block && content.nil? && method.nil? && rendering.empty? && fast_erb_target?(target)
-        fast_erb_action(:update, target, @view_context.capture(&block))
+        turbo_stream_action_tag :update, target: target, template: @view_context.capture(&block), method: nil
       end
 
       def replace(target, content = nil, method: nil, **rendering, &block)
         return super unless block && content.nil? && method.nil? && rendering.empty? && fast_erb_target?(target)
-        fast_erb_action(:replace, target, @view_context.capture(&block))
+        turbo_stream_action_tag :replace, target: target, template: @view_context.capture(&block), method: nil
       end
 
       private
 
       def fast_erb_target?(target)
         target.instance_of?(String) && !target.respond_to?(:render_in) && !target.respond_to?(:to_key) &&
-          !target.respond_to?(:to_ary) && instance_of?(::Turbo::Streams::TagBuilder) && singleton_methods.empty?
-      end
-
-      def fast_erb_action(name, target, template)
-        escaped = ERB::Util.unwrapped_html_escape(target)
-        escaped = escaped.gsub('"', "&quot;") if escaped.include?('"')
-        %(<turbo-stream action="#{name}" target="#{escaped}"><template>#{template}</template></turbo-stream>).html_safe
+          !target.respond_to?(:to_ary) && instance_of?(::Turbo::Streams::TagBuilder) &&
+          method(:action).owner == ::Turbo::Streams::TagBuilder &&
+          method(:render_template).owner == ::Turbo::Streams::TagBuilder
       end
     end
 
@@ -109,7 +107,11 @@ module FastErb
         return super unless target.instance_of?(String) && targets.nil? && Symbol === action && ACTIONS.include?(action) &&
                             (attributes.empty? || (attributes.size == 1 && attributes.key?(:method) && attributes[:method].nil?)) &&
                             !target.respond_to?(:to_key) && !target.respond_to?(:to_ary) &&
-                            (template.nil? || String === template) && singleton_methods.empty?
+                            (template.nil? || String === template) && singleton_methods.empty? &&
+                            PRE_CONTENT.default_proc.equal?(DEFAULT_CONTENT) &&
+                            !PRE_CONTENT.key?("turbo-stream") && !PRE_CONTENT.key?(:template) &&
+                            method(:convert_to_turbo_stream_dom_id).owner == ::Turbo::Streams::ActionHelper &&
+                            method(:tag).owner == ActionView::Helpers::TagHelper
         escaped = ERB::Util.unwrapped_html_escape(target)
         escaped = escaped.gsub('"', "&quot;") if escaped.include?('"')
         if action == :remove

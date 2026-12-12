@@ -44,6 +44,70 @@ class HelpersTest < Minitest::Test
     assert_equal "custom action", builder.replace("x") { "text" }
   end
 
+  def test_stream_hooks_installed_after_first_use
+    builder = @view.turbo_stream
+    builder.update("x") { "warm" }
+    extension = Module.new do
+      def action(...)
+        "action(#{super})"
+      end
+
+      def turbo_stream_action_tag(...)
+        "tag(#{super})"
+      end
+
+      private
+
+      def render_template(...)
+        "body(#{super})"
+      end
+    end
+    builder.class.prepend(extension)
+    [:update, :replace].each do |name|
+      calls = 0
+      result = builder.public_send(name, "a&b") { calls += 1; "<unsafe>" }
+      assert_equal 1, calls
+      assert_equal %(action(tag(<turbo-stream action="#{name}" target="a&amp;b"><template>body(&lt;unsafe&gt;)</template></turbo-stream>))), result
+    end
+  ensure
+    extension&.send(:remove_method, :action, :turbo_stream_action_tag, :render_template)
+  end
+
+  def test_stream_formats_belong_to_the_view
+    @view.formats = [:html]
+    @view.turbo_stream
+    other = @view.class.new(@view.lookup_context, {}, @view.controller)
+    assert_same @view.lookup_context, other.lookup_context
+    writes = []
+    other.define_singleton_method(:formats=) { |value| writes << value; super(value) }
+    other.turbo_stream
+    assert_equal [[:html]], writes
+    @view.formats = [:turbo_stream]
+    @view.turbo_stream
+    assert_equal [:turbo_stream, :html], @view.formats
+    @view.define_singleton_method(:formats) { [:text] }
+    @view.turbo_stream
+    assert_equal [:text, :html], @view.lookup_context.formats
+  end
+
+  def test_tag_prefixes_follow_action_view
+    strings = ActionView::Helpers::TagHelper::PRE_CONTENT_STRINGS
+    previous = strings.dup
+    @view.turbo_frame_tag("x")
+    builder = @view.turbo_stream
+    builder.update("x") { "text" }
+    strings["turbo-frame"] = "frame:"
+    strings["turbo-stream"] = "stream:"
+    strings[:template] = "template:"
+    assert_equal '<turbo-frame id="x">frame:&lt;unsafe&gt;</turbo-frame>',
+                 @view.turbo_frame_tag("x") { "<unsafe>" }
+    assert_equal '<turbo-stream action="update" target="x">stream:<template>template:&lt;unsafe&gt;</template></turbo-stream>',
+                 builder.update("x") { "<unsafe>" }
+    assert_equal '<turbo-stream action="remove" target="x">stream:</turbo-stream>', builder.remove("x")
+  ensure
+    strings.replace(previous)
+  end
+
   def test_stream_actions_preserve_all_markup
     stream = @view.turbo_stream.method(:turbo_stream_action_tag)
     assert_equal FastErb::TurboHelpers::Streams, stream.owner
