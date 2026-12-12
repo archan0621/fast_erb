@@ -42,4 +42,8 @@ module Cases
     "ar_relation" => File.read(File.join(__dir__, "views/users/index.html.erb"))
   }.freeze
   CARD = "<section>#{LINK} #{CURRENCY}</section>"
+  COMBINED = {
+    "priced" => loop('<%= render "users/priced_user", user: user %>'),
+    "priced_inline" => loop(File.read(File.join(__dir__, "views/users/_priced_user.html.erb")))
+  }.freeze
 end

@@ -79,6 +79,35 @@ class FastErbNumbersTest < Minitest::Test
     end
   end
 
+  def test_currency_cents_and_rounding_boundaries
+    # Many exact cent inputs, including 0.29, do not multiply back to a
+    # whole number in binary arithmetic. Nearby values must still round.
+    [0, 1, 29, 58, 99, 100, 110, 99999, 100000, 100001, 99999999, 100000000].each do |cents|
+      amount = cents / 100.0
+      [amount, amount.prev_float, amount.next_float, -amount, amount.to_d(0)].each do |value|
+        compare(:number_to_currency, value)
+      end
+    end
+    BigDecimal.save_rounding_mode do
+      [BigDecimal::ROUND_CEILING, BigDecimal::ROUND_DOWN, BigDecimal::ROUND_HALF_EVEN].each do |mode|
+        BigDecimal.mode(BigDecimal::ROUND_MODE, mode)
+        [0.29, 0.29.prev_float, 0.29.next_float, 1.005, 2.675, 999.995,
+         BigDecimal("0.010"), BigDecimal("12345.60"), BigDecimal("999.999")].each do |value|
+          compare(:number_to_currency, value)
+        end
+      end
+    end
+  end
+
+  def test_currency_uses_custom_float_conversion
+    original = Float.instance_method(:to_d)
+    Float.define_method(:to_d) { |*| BigDecimal("9.87") }
+    assert_equal "$9.87", @view.number_to_currency(1.23)
+    compare(:number_to_currency, 1.23)
+  ensure
+    Float.define_method(:to_d, original)
+  end
+
   def test_backend_changes_and_reload
     original = I18n.backend
     I18n.backend = I18n::Backend::Simple.new
@@ -130,7 +159,7 @@ class FastErbNumbersTest < Minitest::Test
       %i[ko prefix spaced ko].each do |locale|
         I18n.with_locale(locale) do
           assert FastErb::Numbers.currency_format
-          [0, 1, -1, 1234, 10**15, -0.4999, -0.5, -0.55, BigDecimal("1234.567")].each do |value|
+          [0, 1, -1, 1234, 10**15, -0.4999, -0.5, -0.55, 1234.29, BigDecimal("1234.50"), BigDecimal("1234.567")].each do |value|
             compare(:number_to_currency, value)
             compare(:number_to_currency, value, precision: 2)
           end

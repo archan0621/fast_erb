@@ -1,0 +1,6 @@
+<article id="<%= dom_id(order) %>" data-cents="<%= order.cents %>">
+  <h2><%= t("sales.order") %> #<%= order.id %></h2>
+  <%= link_to order.customer.name, order_path(order), data: { turbo_frame: "_top" } %>
+  <span><%= number_to_currency(order.cents / 100.0) %></span>
+  <% if @actor.role == :admin %><small><%= order.customer.email %></small><% end %>
+</article>

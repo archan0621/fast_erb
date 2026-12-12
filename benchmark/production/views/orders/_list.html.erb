@@ -1,0 +1,19 @@
+<% if @cache_mode == :page -%>
+<% cache @page_key, expires_in: 5.minutes do -%>
+<% orders.each do |order| -%>
+<%= render "orders/order", order: order -%>
+<% end -%>
+<% end -%>
+<% elsif @cache_mode == :bulk -%>
+<%= render partial: "orders/order", collection: orders, cached: @fragment_key -%>
+<% elsif @cache_mode == :row -%>
+<% orders.each do |order| -%>
+<% cache @fragment_key.call(order) do -%>
+<%= render "orders/order", order: order -%>
+<% end -%>
+<% end -%>
+<% else -%>
+<% orders.each do |order| -%>
+<%= render "orders/order", order: order -%>
+<% end -%>
+<% end -%>

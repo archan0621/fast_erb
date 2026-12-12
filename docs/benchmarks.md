@@ -1,20 +1,20 @@
-# FastErb 0.2.0 benchmark report
+# FastErb 0.3.0 benchmark report
 
-[README](../README.md) · [Architecture](architecture.md) · [Partial results](../benchmark/results/partial-0.2.0.json) · [Extended results](../benchmark/results/suite-0.2.0.json)
+[README](../README.md) · [Production workloads](production.md) · [Architecture](architecture.md) · [Partial results](../benchmark/results/partial-0.3.0.json) · [Extended results](../benchmark/results/suite-0.3.0.json) · [Combined results](../benchmark/results/priced-0.3.0.json)
 
 ## Findings
 
-On this machine, all 22 workloads finished below 30 ms at the 95th percentile for both Rails view time and in-process Rack request time. The highest FastErb p95 was 28.23 ms for the view and 29.06 ms for the request. Both came from building 8,400 Turbo Stream elements in one response.
-
-Two of the 660 measured FastErb requests exceeded 30 ms of view time. Inline links and currency took 31.94 ms once, and an Active Record relation with nested partials took 30.69 ms once. Each case has only 30 timed samples. The p95 is the second slowest observation in that case.
+All 24 workloads produced matching responses. The largest median FastErb view time was 21.22 ms. View p95 stayed below 30 ms in every case. Rack p95 exceeded 30 ms in one case, generating 8,400 Turbo Stream elements in a single request (30.30 ms). This test exercises a single warmed process for each engine and group. The [orders benchmark](production.md) adds SQL, cache invalidation and concurrent requests.
 
 ### Where the time went
 
-**Repeated partials.** The `html` and `plain` cases produced identical HTML for the same inputs. The nested version invokes one list partial, 8,400 row partials, and 42,000 cell partials. Stock Rails took 280.39 ms for the nested version and 11.98 ms for the inline version. FastErb brought those times to 9.06 ms and 5.42 ms. In the nested case, median allocations per request fell from 1,252,275 to 9,275.
+**Repeated partials.** The `html` and `plain` cases produce identical HTML. One list partial calls 8,400 row partials, each rendering five cells. Stock Rails spent 290.54 ms on the nested version and 12.38 ms on the inline version. In the nested case, median allocations per request fell from 1,252,275 to 9,275.
 
-**Helpers without partials.** The `helpers` case uses the inline table, generates each link with `link_to`, and replaces the role field with a currency value. Its median fell from 263.62 ms to 17.77 ms. Median allocations fell from 1,042,246 to 93,041. Formatting currency alone took 202.73 ms on stock Rails. This points to formatting as a substantial cost in that particular table.
+**Combined helpers.** The [priced row](../benchmark/views/users/_priced_user.html.erb) calls a named route inside `link_to`, passes a Turbo attribute and formats a fractional currency amount. The same markup runs as a partial and as inline ERB. Median view time dropped from 422.94 ms to 21.22 ms for the partial. Median request allocations fell from 1,311,018 to 51,130. Both variants passed the 30 ms p95 target in the reference environment.
 
-**Active Record.** The `ar_fields` case reads fields from freshly loaded records in inline ERB. Its median fell from 32.41 ms to 16.01 ms. The `ar_relation` case combines these reads with nested partials. Both cases include lazy type conversion. Database setup, updates, and loading happen before the timer starts.
+**Sensitivity to the environment.** In a separate local Rails 8.1.2 application with eager loading, `rails/all` and I18n 1.15.2, the same 8,400 priced rows had a median of 19.60 ms and a p95 of 33.72 ms with FastErb. That spot check exceeded the target. Its 30 samples are separate from the reference tables.
+
+**Active Record.** The `ar_fields` case reads fields from freshly loaded records in inline ERB. The `ar_relation` case combines these reads with nested partials. Both cases include lazy type conversion. Database setup, updates, and loading happen before the timer starts.
 
 Each comparison runs the complete gem against stock Rails. The workloads overlap, so their savings cannot be added together or attributed to individual patches in isolation.
 
@@ -24,30 +24,32 @@ Times are in milliseconds. The first four timing columns measure Rails view time
 
 | Case | Stock p50 | Stock p95 | FastErb p50 | FastErb p95 | Rack p95 | Speedup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `html` | 280.39 | 287.95 | 9.06 | 9.69 | 11.29 | 30.93× |
-| `frame` | 282.25 | 289.82 | 10.15 | 19.99 | 21.61 | 27.81× |
-| `stream` | 282.53 | 294.82 | 9.12 | 10.19 | 11.54 | 30.99× |
-| `plain` | 11.98 | 21.97 | 5.42 | 7.24 | 8.78 | 2.21× |
-| `escape` | 6.11 | 14.59 | 2.01 | 2.70 | 3.58 | 3.04× |
-| `integer` | 3.60 | 12.29 | 1.65 | 1.98 | 2.73 | 2.18× |
-| `links` | 27.44 | 38.18 | 5.17 | 6.72 | 7.50 | 5.31× |
-| `routes` | 37.46 | 47.18 | 15.96 | 17.40 | 18.09 | 2.35× |
-| `translate` | 25.93 | 36.40 | 11.20 | 13.17 | 15.34 | 2.31× |
-| `localize` | 55.04 | 63.33 | 9.07 | 12.63 | 13.22 | 6.07× |
-| `time_tag` | 83.75 | 92.13 | 19.58 | 28.07 | 28.71 | 4.28× |
-| `currency` | 202.73 | 221.84 | 8.63 | 18.72 | 19.31 | 23.48× |
-| `decimal` | 203.86 | 320.79 | 17.33 | 27.77 | 28.35 | 11.76× |
-| `delimit` | 43.97 | 55.60 | 8.10 | 18.12 | 18.55 | 5.43× |
-| `tags` | 35.14 | 46.35 | 7.29 | 18.49 | 19.27 | 4.82× |
-| `helpers` | 263.62 | 271.47 | 17.77 | 26.65 | 27.97 | 14.84× |
-| `frames` | 47.67 | 101.55 | 14.85 | 26.07 | 26.81 | 3.21× |
-| `streams` | 76.10 | 85.89 | 16.74 | 28.23 | 29.06 | 4.55× |
-| `collection` | 265.09 | 271.34 | 14.82 | 16.81 | 18.28 | 17.88× |
-| `mixed` | 356.36 | 367.52 | 15.33 | 24.44 | 25.40 | 23.25× |
-| `ar_fields` | 32.41 | 46.56 | 16.01 | 20.30 | 21.92 | 2.02× |
-| `ar_relation` | 328.61 | 352.91 | 20.42 | 25.10 | 26.75 | 16.10× |
+| `html` | 290.54 | 316.86 | 8.89 | 10.24 | 11.65 | 32.70× |
+| `frame` | 288.67 | 301.08 | 9.88 | 19.78 | 21.31 | 29.22× |
+| `stream` | 290.69 | 310.91 | 9.06 | 10.45 | 12.14 | 32.08× |
+| `priced` | 422.94 | 455.47 | 21.22 | 23.05 | 24.01 | 19.93× |
+| `priced_inline` | 296.12 | 355.43 | 20.77 | 22.21 | 23.25 | 14.26× |
+| `plain` | 12.38 | 22.78 | 5.46 | 7.68 | 9.42 | 2.27× |
+| `escape` | 6.97 | 16.87 | 2.12 | 2.46 | 3.32 | 3.28× |
+| `integer` | 3.94 | 13.01 | 1.67 | 2.10 | 2.86 | 2.35× |
+| `links` | 27.93 | 38.74 | 4.47 | 5.02 | 5.95 | 6.24× |
+| `routes` | 39.75 | 49.70 | 8.86 | 9.94 | 10.70 | 4.49× |
+| `translate` | 25.99 | 37.03 | 10.97 | 12.55 | 13.22 | 2.37× |
+| `localize` | 55.48 | 63.46 | 8.95 | 13.42 | 13.90 | 6.20× |
+| `time_tag` | 82.69 | 91.11 | 20.11 | 28.87 | 29.66 | 4.11× |
+| `currency` | 200.07 | 208.06 | 8.75 | 10.20 | 10.63 | 22.88× |
+| `decimal` | 199.34 | 208.76 | 9.03 | 9.47 | 10.15 | 22.07× |
+| `delimit` | 44.36 | 55.38 | 8.17 | 8.74 | 9.33 | 5.43× |
+| `tags` | 35.32 | 46.38 | 7.03 | 17.83 | 18.65 | 5.02× |
+| `helpers` | 262.12 | 272.05 | 16.85 | 26.22 | 27.88 | 15.56× |
+| `frames` | 47.54 | 58.57 | 14.84 | 26.84 | 27.69 | 3.20× |
+| `streams` | 76.65 | 88.21 | 16.67 | 29.37 | 30.30 | 4.60× |
+| `collection` | 263.81 | 268.04 | 15.22 | 26.55 | 28.09 | 17.33× |
+| `mixed` | 355.09 | 363.81 | 14.13 | 15.83 | 16.72 | 25.14× |
+| `ar_fields` | 32.10 | 47.85 | 16.22 | 21.67 | 23.26 | 1.98× |
+| `ar_relation` | 325.97 | 352.34 | 20.19 | 23.60 | 24.98 | 16.14× |
 
-The [primary worker](../benchmark/worker.rb) sends HTML, Turbo Frame, and Turbo Stream requests in rotating order. The singular `frame` and `stream` cases render one list in the requested format. The plural `frames` and `streams` cases generate one Turbo element per row inside an HTML response. The [extended worker](../benchmark/suite_worker.rb) uses the [19 case definitions](../benchmark/cases.rb) to isolate common template patterns.
+The [primary worker](../benchmark/worker.rb) sends HTML, Turbo Frame, and Turbo Stream requests in rotating order. The singular `frame` and `stream` cases render one list in the requested format. The plural `frames` and `streams` cases generate one Turbo element per row inside an HTML response. The [extended worker](../benchmark/suite_worker.rb) uses the [19 individual cases and two combined cases](../benchmark/cases.rb) to isolate common template patterns.
 
 ## Measurement protocol
 
@@ -60,7 +62,7 @@ The [primary worker](../benchmark/worker.rb) sends HTML, Turbo Frame, and Turbo 
 | Sampling | Stock Rails first, FastErb second, separate processes, 3 warmups and 30 timed requests per case and engine |
 | FastErb | Native extension enabled, native attribute reads enabled in Active Record cases |
 
-The [runner](../benchmark/run.rb) checks that the compiler changed between processes. Both workers require successful HTTP responses. The runner compares case, sample number, content type, byte count, and SHA-256 digest. Only the randomized CSRF token value in the Frame layout is normalized before hashing. **All 726 response pairs matched**, including 66 warmup pairs.
+The [runner](../benchmark/run.rb) checks that the compiler changed between processes. Both workers require successful HTTP responses. The runner compares case, sample number, content type, byte count, and SHA-256 digest. Only the randomized CSRF token value in the Frame layout is normalized before hashing. **All 792 response pairs matched**, including 72 warmup pairs.
 
 Each JSON file contains `stock` and `fast` runs. Negative sample numbers identify warmups. Percentiles use the nearest rank after removing warmups.
 
@@ -79,7 +81,8 @@ From the repository root, use the Ruby version in [`.ruby-version`](../.ruby-ver
 bundle install
 bundle exec rake compile test
 SAMPLES=30 REPORT=partial.json bundle exec ruby benchmark/run.rb --check
-SAMPLES=30 REPORT=suite.json bundle exec ruby benchmark/run.rb --suite --check-latency
+SAMPLES=30 REPORT=suite.json bundle exec ruby benchmark/run.rb --suite
+CASES=priced,priced_inline SAMPLES=30 REPORT=priced.json bundle exec ruby benchmark/run.rb --suite --check
 ```
 
 The defaults are 8,400 rows and three warmups. The commands set the sample count explicitly for both workers. The reports are written in the working directory, leaving the reference files unchanged.

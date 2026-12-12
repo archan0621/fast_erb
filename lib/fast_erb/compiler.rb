@@ -17,6 +17,11 @@ module FastErb
     EACH = /\A\s*(?<rows>@?#{IDENT})\.each\s+do\s*\|(?<item>#{IDENT})\|\s*\z/
     Loop = Struct.new(:offset, :rows, :item, :prefix, :suffix, :call)
 
+    def initialize(input, properties = {})
+      @link_literals = [] unless input.include?("__fast_erb_links")
+      super
+    end
+
     private
 
     def add_code(code)
@@ -27,14 +32,25 @@ module FastErb
         wrap_loop(@loop)
       end
       @loop = nil
+      @inline_item = nil
       if !@escape && (match = EACH.match(code))
         @loop = Loop.new(offset, match[:rows], match[:item], +"", +"")
+        @inline_item = match[:item]
       end
     end
 
     def add_text(text)
       if @loop
         (@loop.call ? @loop.suffix : @loop.prefix) << text
+      end
+      super
+    end
+
+    # For inline ERB the attributes live only for this template invocation.
+    # A custom link helper must receive the original mutable keyword arguments.
+    def add_postamble(postamble)
+      if @link_literals && !@link_literals.empty?
+        src.prepend("__fast_erb_links = ::FastErb::HelperCall.standard?(self, :link_to) && #{@link_literals.inspect};")
       end
       super
     end
@@ -48,7 +64,15 @@ module FastErb
           @loop = nil
         end
       end
-      super
+      if @inline_item && @link_literals && indicator == "=" && code.match?(/\A\s*link_to\b/)
+        literals = []
+        parsed = HelperCall.parse(code, @inline_item, literals, inline_index: @link_literals.size)
+        if parsed && !literals.empty?
+          @link_literals << literals.first
+          code = "(__fast_erb_links ? (#{parsed.last}) : (#{code}))"
+        end
+      end
+      super(indicator, code)
     end
 
     def wrap_loop(loop)

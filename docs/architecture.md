@@ -16,6 +16,14 @@ The benchmark [list](../benchmark/views/users/_list.html.erb) renders a [row](..
 
 Collection rendering has a separate entry point. FastErb retains the Rails collection iterator and rendered-template objects. Layouts, cached collections, explicit collection locals, or references to implicit iteration variables can prevent this optimization.
 
+## Combining helpers
+
+The [priced row](../benchmark/views/users/_priced_user.html.erb) combines `link_to`, `user_path`, and `number_to_currency`. The parser recognizes a named route called with the row or a field, and division by a numeric literal. Rails still dispatches the route on the current view and Ruby still performs the division. An overridden route helper prevents partial inlining.
+
+FastErb can move literal string attributes such as `data: { turbo_frame: "_top" }` outside a loop. A compiled partial retains frozen literal options. Inline ERB builds them once per template invocation. Dynamic attributes and interpolated strings still evaluate for every row.
+
+The [native route helper](../ext/fast_erb/paths.h) handles simple integer paths when the stock request context and defaults match. Mounted paths and custom options stay with Rails. The [currency writer](../ext/fast_erb/numbers.h) formats bounded positive amounts and zero when converting through integer cents reproduces the original float. Values needing rounding follow the decimal conversion path. SQL decimal values with scale at most two can be formatted directly for supported layouts.
+
 ## Work that also occurs without partials
 
 | Component | Optimized case | When Rails takes over |

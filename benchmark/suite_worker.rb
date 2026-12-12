@@ -45,7 +45,7 @@ Dir.mktmpdir do |dir|
     warn "#{ENV['FAST_ERB']} #{kind}" if ENV["VERBOSE"]
     path = File.join(dir, kind)
     FileUtils.cp_r(File.join(__dir__, "views"), path)
-    File.write(File.join(path, "users/index.html.erb"), Cases::VIEWS.fetch(kind))
+    File.write(File.join(path, "users/index.html.erb"), Cases::VIEWS.fetch(kind) { Cases::COMBINED.fetch(kind) })
     File.write(File.join(path, "users/_card.html.erb"), Cases::CARD)
     UsersController.view_paths = [path, *engine_paths]
     (-warmups...samples).each do |i|

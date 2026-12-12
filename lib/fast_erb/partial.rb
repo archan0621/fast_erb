@@ -29,10 +29,10 @@ module FastErb
       end
       program = template.instance_variable_get(CACHE)
       throw :unsupported unless program
-      code, calls, helpers = program
+      code, calls, helpers, literals = program
       throw :unsupported unless helpers.all? { |name| HelperCall.standard?(view, name) }
       children = calls.map { |child, local| resolve(view, child, local, depth + 1) }
-      code.call(template, children)
+      code.call(template, children, literals)
     end
 
     def self.eligible?(template, key, collection)
@@ -52,12 +52,13 @@ module FastErb
       catch(:unsupported) do
         calls = []
         helpers = []
-        body = new(source, key, calls, helpers).src
+        literals = []
+        body = new(source, key, calls, helpers, literals).src
         # All generated names start with "_" and cannot collide with IDENT.
         # Only Erubi output and identifiers from the template enter this code.
         ruby = <<~CODE
           # frozen_string_literal: #{!!ActionView::Template.frozen_string_literal}
-          ->(_template, _children) {
+          ->(_template, _children, _literals) {
             ->(_view, _buffer, #{key}) do
               #{body}
             rescue ::StandardError => _error
@@ -65,16 +66,17 @@ module FastErb
             end
           }
         CODE
-        [eval(ruby, TOPLEVEL_BINDING, template.identifier, -2), calls, helpers.uniq]
+        [eval(ruby, TOPLEVEL_BINDING, template.identifier, -2), calls, helpers.uniq, literals.freeze]
       end || false
     rescue SyntaxError
       false
     end
 
-    def initialize(source, key, calls, helpers)
+    def initialize(source, key, calls, helpers, literals)
       @key = key.to_s
       @calls = calls
       @helpers = helpers
+      @literals = literals
       @value = /\A\s*#{@key}(?:\.#{IDENT}\??)?(?:\s+\?\s+"[\w -]*"\s+:\s+"[\w -]*")?\s*\z/
       super(source, bufvar: "_buffer", trim: ERBHandler.erb_trim_mode == "-")
     end
@@ -93,9 +95,10 @@ module FastErb
         flush_newline_if_pending(src)
         src << " _children[#{@calls.size}].call(_view, _buffer, #{@key});"
         @calls << [call[:path], call[:key].to_sym]
-      elsif (name = HelperCall.parse(code, @key))
-        @helpers << name
-        super(indicator, "_view.#{code.strip}")
+      elsif (helper = HelperCall.parse(code, @key, @literals))
+        names, expression = helper
+        @helpers.concat(names)
+        super(indicator, expression)
       else
         throw :unsupported
       end

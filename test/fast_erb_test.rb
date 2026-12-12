@@ -244,12 +244,72 @@ class FastErbTest < Minitest::Test
     assert_includes render, "custom-users/_item"
   end
 
+  def test_named_route_with_multibyte_label_and_price
+    partial(<<~'ERB')
+      <%= link_to "주문 #{item.name}", user_path(item.id), data: { turbo_frame: "_top" } %>
+      <%= number_to_currency(item.id / 100.0) %>
+    ERB
+    # These route helpers use the controller request to resolve script_name.
+    controller = UsersController.new
+    controller.set_request!(ActionDispatch::Request.new(Rack::MockRequest.env_for("http://example.org/")))
+    @view = controller.view_context
+    @view.lookup_context.prepend_view_paths([@dir])
+    result = render
+    assert_includes result, 'href="/users/4"'
+    assert_includes result, "주문 사용자 4 &amp; Co"
+    assert_includes result, "$0.04"
+    template = @view.lookup_context.find_template("users/item", [], true, [:item])
+    assert template.instance_variable_get(FastErb::Partial::CACHE)
+    refute template.instance_variable_get(:@compiled) if FastErb::Buffer.native?
+    assert_equal reference, result
+
+    def @view.user_path(id) = "/#{@virtual_path}/#{id}"
+    assert_includes render, 'href="/users/_item/4"'
+  end
+
   def test_no_helper_inlining_with_arbitrary_ruby
     ['link_to @title, "/"', 'link_to item.name, path(item)', 'link_to item.name, "#{other}"',
      'number_to_currency(item.id) if enabled', 'number_to_currency(item.id); do_something',
-     'number_to_currency(item.id) { yield }', 'link_to item.name, "/", data: {action:}'].each do |code|
+     'number_to_currency(item.id) { yield }', 'link_to item.name, "/", data: {action:}',
+     'link_to item.name, user_path(@account)', 'link_to item.name, user_path(item.id, subdomain: tenant)',
+     'number_to_currency(item.id / divisor)', 'number_to_currency(item.id / call())'].each do |code|
       assert_nil FastErb::HelperCall.parse(code, "item")
     end
+  end
+
+  def test_only_static_link_options_are_shared
+    partial(<<~'ERB')
+      <%= link_to("상품", "/cart", class: "cart primary", data: { turbo_frame: "cart" }) %>
+      <%= link_to item.name, "/show", data: { turbo_frame: "user_#{item.id}" } %>
+      <%= link_to item.name, "/other", title: "a\"b & c" %>
+    ERB
+    actual = render
+    assert_equal reference, actual
+    @rows.each { |row| assert_includes actual, %(data-turbo-frame="user_#{row.id}") }
+    assert_includes actual, 'title="a&quot;b &amp; c"'
+    template = @view.lookup_context.find_template("users/item", [], true, [:item])
+    literals = template.instance_variable_get(FastErb::Partial::CACHE).last
+    assert_equal [{ class: "cart primary", data: { turbo_frame: "cart" } }], literals
+    assert_predicate literals.first.fetch(:data), :frozen?
+    assert_predicate literals.first.dig(:data, :turbo_frame), :frozen?
+  end
+
+  def test_inline_links_retain_dynamic_attributes_and_custom_keyword_calls
+    source = <<~'ERB'
+      <% rows.each do |item| %>
+        <%= link_to "장바구니", "/cart", data: { turbo_frame: "cart" } %>
+        <%= link_to(item.name, "/show", data: { turbo_frame: "details" }) %>
+        <%= link_to item.name, "/user", data: { turbo_frame: "user_#{item.id}" } %>
+      <% end %>
+    ERB
+    actual = render(source)
+    assert_equal ["cart", "details", "user_4", "cart", "details", "user_5", "cart", "details", "user_6"],
+                 actual.scan(/data-turbo-frame="([^"]*)"/).flatten
+    def @view.link_to(name, url, data:)
+      data[:turbo_frame] << "-changed"
+      super(name, url, data: data)
+    end
+    assert_equal actual.gsub(/(data-turbo-frame="[^"]*)"/, '\1-changed"'), render(source)
   end
 
   def test_collection_spacers_counters_and_alias

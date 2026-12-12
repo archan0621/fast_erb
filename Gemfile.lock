@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    fast_erb (0.2.0)
+    fast_erb (0.3.0)
       actionview (~> 8.1.0)
       railties (~> 8.1.0)
 

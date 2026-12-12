@@ -9,6 +9,48 @@ module FastErb
       return unless ActionDispatch::Journey::Route.instance_method(:format).source_location&.first&.end_with?("/journey/route.rb")
 
       helper.prepend(SingleSegment)
+      return unless defined?(NativePaths) && FastErb::Buffer.native?
+      return unless helper.instance_method(:call).source_location&.first&.end_with?("/routing/route_set.rb")
+      return unless Integer.instance_method(:to_param).source_location&.first&.end_with?("/core_ext/object/to_query.rb")
+      return unless ActionDispatch::Http::URL.method(:path_for).source_location&.first&.end_with?("/action_dispatch/http/url.rb")
+
+      NativePaths.register_strategy(ActionDispatch::Routing::RouteSet::PATH)
+      helper.prepend(NativePaths)
+    end
+
+    def self.numeric_prefix(helper)
+      parts = helper.instance_variable_get(:@required_parts)
+      return unless parts.size == 1
+      segments = plan(helper.instance_variable_get(:@route), parts.first)
+      return unless segments && segments.first.encoding == Encoding::UTF_8 &&
+                    segments.last.escaper.equal?(ActionDispatch::Journey::Format::ESCAPE_SEGMENT)
+      segments.first
+    end
+
+    # Only after Rails has initialized its frozen controller options. Keep
+    # the guard on this view, never on a process-wide helper or route.
+    def self.view_context(view)
+      return unless defined?(ActionView::RoutingUrlFor) && defined?(ActionController::Base)
+      return unless ActionView::Base === view && view.method(:controller).owner == ActionView::Helpers::ControllerHelper &&
+                    view.method(:url_options).owner == ActionView::RoutingUrlFor &&
+                    view.method(:optimize_routes_generation?).owner == ActionView::RoutingUrlFor
+      controller = view.controller
+      return unless ActionController::Base === controller && controller.method(:url_options).owner == ActionController::UrlFor &&
+                    controller.method(:optimize_routes_generation?).owner == ActionDispatch::Routing::UrlFor &&
+                    controller.method(:default_url_options).source_location&.first&.end_with?("/routing/url_for.rb")
+      return unless [view, controller].all? do |object|
+        object.method(:_routes).source_location&.first&.end_with?("/routing/route_set.rb")
+      end
+      routes = view._routes
+      return unless routes.instance_of?(ActionDispatch::Routing::RouteSet) &&
+                    routes.method(:find_script_name).owner == ActionDispatch::Routing::RouteSet &&
+                    routes.method(:optimize_routes_generation?).owner == ActionDispatch::Routing::RouteSet
+      options = controller.instance_variable_get(:@_url_options)
+      return unless options.instance_of?(Hash) && options.frozen? && options.size == 4 &&
+                    %i[host port protocol _recall].all? { |key| options.key?(key) }
+      [view.class, controller.class, options, routes].freeze
+    rescue NameError
+      nil
     end
 
     # Only collapse static segments before a single terminal parameter, with

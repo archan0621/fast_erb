@@ -9,6 +9,16 @@ module FastErb
     CURRENCY_FIELDS = %i[unit precision format negative_format].freeze
     CURRENCY_BASE = DEFAULTS[:currency][:format].except(*CURRENCY_FIELDS).freeze
     Currency = Data.define(:prefix, :suffix, :precision, :integer_suffix)
+    CENTS = Array.new(100) { |n| (".%02d" % n).freeze }.freeze
+    FLOAT_TO_D = Float.instance_method(:to_d)
+    DECIMAL_TO_D = BigDecimal.instance_method(:to_d)
+    STOCK_FLOAT = FLOAT_TO_D.source_location&.first&.end_with?("/bigdecimal/util.rb") &&
+                  [Kernel.instance_method(:BigDecimal), BigDecimal.instance_method(:round),
+                   Float.instance_method(:*), Float.instance_method(:round),
+                   Integer.instance_method(:/)].all? { |m| !m.source_location }
+    STOCK_DECIMAL = BigDecimal.method_defined?(:scale) &&
+                    DECIMAL_TO_D.source_location&.first&.end_with?("/bigdecimal/util.rb") &&
+                    %i[scale exponent round].all? { |m| !BigDecimal.instance_method(m).source_location }
 
     def self.install!
       helper = ActionView::Helpers::NumberHelper
@@ -17,8 +27,19 @@ module FastErb
                     defined?(I18n::Backend::Simple::Implementation) &&
                     I18n::Config.public_method_defined?(:available_locales_set)
       return unless stock_converters?(helper)
+      @native_cents = respond_to?(:render_cents, true) && FastErb::Buffer.native? &&
+        ActiveSupport::SafeBuffer.instance_method(:initialize).source_location&.first&.end_with?("/core_ext/string/output_safety.rb") &&
+        ActiveSupport::SafeBuffer.method(:new).owner == Class &&
+        String.instance_method(:html_safe).source_location&.first&.end_with?("/core_ext/string/output_safety.rb")
 
       helper.prepend(Helpers)
+    end
+
+    def self.format_cents(cents, layout)
+      return render_cents(cents, layout.prefix, layout.suffix) if @native_cents
+      digits = (cents / 100).to_s
+      digits.insert(-4, ",") if cents >= 100_000
+      "#{layout.prefix}#{digits}#{CENTS[cents % 100]}#{layout.suffix}".html_safe
     end
 
     def self.stock_converters?(helper)
@@ -168,6 +189,27 @@ module FastErb
             digits = number.to_s
             digits.insert(-4, ",") if number >= 1000
             return "#{layout.prefix}#{digits}#{layout.integer_suffix}".html_safe
+          end
+          if method == :number_to_currency && precision == 2 && Float === number &&
+             number >= 0 && number < 1_000_000
+            return super unless STOCK_FLOAT && Float.instance_method(:to_d) == FLOAT_TO_D
+
+            # The rounded product is only a candidate. Accept it if division
+            # reproduces the exact input Float. At most eight significant
+            # digits are needed, so to_d(0) needs no decimal rounding here.
+            cents = (number * 100).round
+            return Numbers.format_cents(cents, layout) if cents / 100.0 == number
+          elsif method == :number_to_currency && precision == 2 && number.instance_of?(BigDecimal) &&
+                STOCK_DECIMAL && number.positive? && number.scale <= 2 && number.exponent <= 6
+            return super unless BigDecimal.instance_method(:to_d) == DECIMAL_TO_D
+
+            # SQL DECIMAL amounts that already fit the requested scale need
+            # neither rounding nor conversion through a binary float.
+            digits = number.to_s("F")
+            point = digits.index(".")
+            digits << "0" if digits.length == point + 2
+            digits.insert(point - 3, ",") if point > 3
+            return "#{layout.prefix}#{digits}#{layout.suffix}".html_safe
           end
           Numbers.format(method, number, precision, layout).html_safe
         when :number_to_delimited

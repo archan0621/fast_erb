@@ -144,6 +144,8 @@ static VALUE raw_expression(VALUE self, VALUE value)
 
 #include "tags.h"
 #include "attributes.h"
+#include "paths.h"
+#include "numbers.h"
 
 void Init_native(void)
 {
@@ -156,6 +158,8 @@ void Init_native(void)
     utf8 = rb_utf8_encindex();
     init_fast_erb_tags(fast_erb);
     init_fast_erb_attributes(fast_erb);
+    init_fast_erb_paths(fast_erb);
+    init_fast_erb_numbers(fast_erb);
 
     rb_define_method(native, "append=", escaped_write, 1);
     rb_define_method(native, "<<", escaped_write, 1);

@@ -1,0 +1,1 @@
+<article id="user_<%= user.id %>"><%= link_to user.name, user_path(user.id), data: { turbo_frame: "_top" } %> <%= number_to_currency(user.id / 100.0) %></article>
