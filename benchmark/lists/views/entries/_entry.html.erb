@@ -1,0 +1,7 @@
+<article id="entry_<%= entry.id %>" data-mode="<%= mode %>">
+  <%= link_to entry_path(entry.id), class: "entry", data: { turbo_frame: "_top" } do %>
+    <%= image_tag entry.image, alt: entry.name, class: "cover", loading: "lazy" %>
+    <strong><%= entry.name %></strong>
+    <% if entry.open %><span><%= entry.label %></span><% end %>
+  <% end %>
+</article>

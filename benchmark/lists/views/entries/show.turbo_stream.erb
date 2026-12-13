@@ -1,0 +1,6 @@
+<%= turbo_stream.append "entries" do %>
+  <% payload[:entries].each do |entry| %>
+    <%= render partial: "entries/entry", formats: [:html], locals: { entry: entry, mode: mode } %>
+  <% end %>
+<% end %>
+<%= turbo_stream.replace "more" do %><button id="more"><%= mode %></button><% end %>

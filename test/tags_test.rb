@@ -63,6 +63,13 @@ if ENV["FAST_ERB_TAG_PROBE"] == "1"
       record("br") { v.tag.br(class: "spacing") }
       record("invalid-tag") { v.content_tag("x onclick=alert(1)", "unsafe") }
       record("link-block") { v.link_to("/a", class: "box") { v.tag.b("<box>") } }
+      record("link-block-mutation") do
+        label = +"before"
+        v.link_to("/a?q=1&x=2", class: label) { label.replace(%q{"after&}); "<unsafe>" }
+      end
+      record("link-block-unsafe-buffer") do
+        v.link_to("/a") { "<unsafe>".html_safe.tap(&:upcase!) }
+      end
       record("tag-block") { v.tag.div(id: "outer") { v.tag.b("foo") } }
       record("turbo") { v.turbo_frame_tag("frame", target: "_top") { v.tag.b("abc") } }
       record("long-attrs") { v.link_to("가" * 300, "/path?a=1&b=2", title: "<>" * 1500) }

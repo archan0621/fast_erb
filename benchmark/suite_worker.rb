@@ -46,7 +46,7 @@ Dir.mktmpdir do |dir|
     path = File.join(dir, kind)
     FileUtils.cp_r(File.join(__dir__, "views"), path)
     File.write(File.join(path, "users/index.html.erb"), Cases::VIEWS.fetch(kind) { Cases::COMBINED.fetch(kind) })
-    File.write(File.join(path, "users/_card.html.erb"), Cases::CARD)
+    File.write(File.join(path, "users/_mixed_row.html.erb"), Cases::MIXED_ROW)
     UsersController.view_paths = [path, *engine_paths]
     (-warmups...samples).each do |i|
       UsersController.rows = rows_for(kind, count, i + warmups)

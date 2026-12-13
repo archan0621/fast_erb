@@ -37,11 +37,11 @@ module Cases
     "frames" => loop('<%= turbo_frame_tag "user_#{user.id}" do %><%= user.name %><% end %>'),
     "streams" => loop('<%= turbo_stream.update "user_#{user.id}" do %><%= user.name %><% end %>'),
     "collection" => '<%= render partial: "users/user", collection: @users %>',
-    "mixed" => loop('<%= render "users/card", user: user %>'),
+    "mixed" => loop('<%= render "users/mixed_row", user: user %>'),
     "ar_fields" => PLAIN,
     "ar_relation" => File.read(File.join(__dir__, "views/users/index.html.erb"))
   }.freeze
-  CARD = "<section>#{LINK} #{CURRENCY}</section>"
+  MIXED_ROW = "<section>#{LINK} #{CURRENCY}</section>"
   COMBINED = {
     "priced" => loop('<%= render "users/priced_user", user: user %>'),
     "priced_inline" => loop(File.read(File.join(__dir__, "views/users/_priced_user.html.erb")))

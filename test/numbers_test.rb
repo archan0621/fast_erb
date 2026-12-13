@@ -81,7 +81,7 @@ class FastErbNumbersTest < Minitest::Test
 
   def test_currency_cents_and_rounding_boundaries
     # Many exact cent inputs, including 0.29, do not multiply back to a
-    # whole number in binary arithmetic. Nearby values must still round.
+    # whole number in binary arithmetic. Adjacent values must still round.
     [0, 1, 29, 58, 99, 100, 110, 99999, 100000, 100001, 99999999, 100000000].each do |cents|
       amount = cents / 100.0
       [amount, amount.prev_float, amount.next_float, -amount, amount.to_d(0)].each do |value|

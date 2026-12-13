@@ -1,0 +1,3 @@
+<%= turbo_frame_tag "entries", class: "results" do %>
+  <%= render "entries/#{@kind}", payload: @result, mode: @kind %>
+<% end %>

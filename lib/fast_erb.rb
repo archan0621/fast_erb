@@ -14,6 +14,7 @@ module FastErb
           require_relative "fast_erb/helper_call"
           require_relative "fast_erb/partial"
           require_relative "fast_erb/renderer"
+          require_relative "fast_erb/named_partial"
           require_relative "fast_erb/buffer"
           require_relative "fast_erb/attributes"
           require_relative "fast_erb/numbers"

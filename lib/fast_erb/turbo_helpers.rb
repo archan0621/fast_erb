@@ -31,10 +31,13 @@ module FastErb
     end
 
     # Custom elements normally go through TagBuilder#method_missing. Keep
-    # custom builders, src/target, model identifiers and attributes on that path.
+    # custom builders, src/target, model identifiers and other options on that path.
     module Frames
       def turbo_frame_tag(*ids, src: nil, target: nil, **attributes, &block)
-        return super unless ids.length == 1 && src.nil? && target.nil? && attributes.empty?
+        return super unless ids.length == 1 && src.nil? && target.nil?
+        unless attributes.empty?
+          return super unless attributes.size == 1 && attributes[:class].instance_of?(String)
+        end
         id = ids.first
         return super unless id.instance_of?(String) && !id.respond_to?(:to_key) && !id.respond_to?(:to_ary)
         unless defined?(@_fast_erb_frame)
@@ -45,6 +48,17 @@ module FastErb
         end
         return super unless @_fast_erb_frame && tag.singleton_methods.empty? &&
                             PRE_CONTENT.default_proc.equal?(DEFAULT_CONTENT) && !PRE_CONTENT.key?("turbo-frame")
+
+        unless attributes.empty?
+          # Keep Rails capture, attribute ordering and class escaping. Skip
+          # only the fixed name conversion in the default method_missing.
+          builder = tag
+          return super unless builder.method(:method_missing).owner == ActionView::Helpers::TagHelper::TagBuilder &&
+                              !builder.class.method_defined?(:turbo_frame) && !builder.class.private_method_defined?(:turbo_frame) &&
+                              builder.method(:tag_string).owner == ActionView::Helpers::TagHelper::TagBuilder
+          attributes[:id] = ids.join("_")
+          return builder.send(:tag_string, "turbo-frame", attributes, &block)
+        end
 
         # Array#join in Turbo takes a snapshot of the ID before capture.
         escaped_id = ERB::Util.unwrapped_html_escape(ids.join("_"))

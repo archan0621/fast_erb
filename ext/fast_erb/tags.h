@@ -106,14 +106,19 @@ static VALUE fast_content_tag(int argc, VALUE *argv, VALUE self)
     if (CLASS_OF(self) != tag_builder_class) goto fallback;
     VALUE name = SYMBOL_P(argv[0]) ? rb_sym2str(argv[0]) : argv[0];
     VALUE content = argv[1];
-    if (!tag_string(name) || (!NIL_P(content) && !tag_string(content))) goto fallback;
+    /* Rails capture returns an already escaped SafeBuffer for block links.
+     * Retain Rails capture and never treat a mutated buffer as trusted. */
+    int captured = CLASS_OF(content) == safe_buffer && NIL_P(rb_ivar_get(content, html_unsafe))
+        && rb_enc_get_index(content) == utf8 && rb_enc_str_coderange(content) != ENC_CODERANGE_BROKEN;
+    if (!tag_string(name) || (!NIL_P(content) && !captured && !tag_string(content))) goto fallback;
     /* textarea and any app-specific pre-content strings stay with Rails. */
     if (!NIL_P(rb_hash_lookup(pre_content, argv[0]))) goto fallback;
     VALUE out = start_tag("<", 1);
     rb_str_append(out, name);
     if (!write_attrs(out, argv[2], 0)) goto fallback;
     rb_str_cat(out, ">", 1);
-    if (!NIL_P(content)) append_escaped(out, content);
+    if (captured) rb_str_append(out, content);
+    else if (!NIL_P(content)) append_escaped(out, content);
     rb_str_cat(out, "</", 2);
     rb_str_append(out, name);
     rb_str_cat(out, ">", 1);

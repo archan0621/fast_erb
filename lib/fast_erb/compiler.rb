@@ -18,6 +18,7 @@ module FastErb
     Loop = Struct.new(:offset, :rows, :item, :prefix, :suffix, :call)
 
     def initialize(input, properties = {})
+      @named_index = 0 unless input.include?("__fast_erb_named_")
       @link_literals = [] unless input.include?("__fast_erb_links")
       super
     end
@@ -31,6 +32,9 @@ module FastErb
       if @loop&.call && code.strip == "end"
         wrap_loop(@loop)
       end
+      # Observe only the first expression after an iterator. Keep the Ruby
+      # receiver and the block intact, even for indexing and custom each.
+      @after_iterator = code.match?(/\.(?:each|each_with_index)\s+do\s*\|[^|]+\|\s*\z/)
       @loop = nil
       @inline_item = nil
       if !@escape && (match = EACH.match(code))
@@ -49,6 +53,7 @@ module FastErb
     # For inline ERB the attributes live only for this template invocation.
     # A custom link helper must receive the original mutable keyword arguments.
     def add_postamble(postamble)
+      @named_index&.times { |i| src.prepend("__fast_erb_named_#{i} = nil;") }
       if @link_literals && !@link_literals.empty?
         src.prepend("__fast_erb_links = ::FastErb::HelperCall.standard?(self, :link_to) && #{@link_literals.inspect};")
       end
@@ -72,6 +77,13 @@ module FastErb
           code = "(__fast_erb_links ? (#{parsed.last}) : (#{code}))"
         end
       end
+      if @after_iterator && @named_index && !@escape && indicator == "=" && code.match?(/\A\s*render\s/)
+        if (expression = NamedPartial.expression(code, "__fast_erb_named_#{@named_index}"))
+          @named_index += 1
+          code = expression
+        end
+      end
+      @after_iterator = false
       super(indicator, code)
     end
 

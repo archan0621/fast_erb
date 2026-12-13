@@ -10,7 +10,7 @@ Suppose 128 operators across two tenants can see a ticket update. The example ha
 
 - When the application already has a properly authorized stream per audience, broadcast one replacement per stream.
 - When subscriptions must stay private, render the HTML once per equivalent audience and reuse the trusted Rails output with `html:` on the individual broadcasts.
-- Keep personalized rendering when content depends on a specific recipient, including signed URLs, account-specific links, time zone, feature flags, and per-user actions. Do not share forms containing session-bound tokens.
+- Keep per-recipient rendering when content depends on a specific recipient, including signed URLs, account-specific links, time zone, feature flags, and per-user actions. Do not share forms containing session-bound tokens.
 
 The following example assumes the application has already verified that all current subscribers to the stream can see the same result. The view subscribes with the same stream components.
 

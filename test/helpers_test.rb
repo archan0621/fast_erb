@@ -13,7 +13,7 @@ class HelpersTest < Minitest::Test
     frame = @view.method(:turbo_frame_tag)
     assert_equal FastErb::TurboHelpers::Frames, frame.owner
     [nil, false, 4, "", "한글", %q{a"'&<>}, '"'.html_safe, ["a", "b"]].each do |target|
-      [{}, { src: "/foo", target: "_top" }, { data: { action: "click" } }].each do |options|
+      [{}, { class: "a&b\"'" }, { class: ["a", "b"] }, { src: "/foo", target: "_top" }, { data: { action: "click" } }].each do |options|
         block = ->(tag) { tag.span("unsafe <>") }
         expected = frame.super_method.call(target, **options, &block)
         assert_equal expected, frame.call(target, **options, &block)

@@ -14,6 +14,8 @@ The benchmark [list](../benchmark/views/users/_list.html.erb) renders a [row](..
 4. **Write each row.** Eligible partials write into the parent buffer. If a field read raises a standard exception, FastErb rolls back the unfinished row and propagates the error through Rails' template error handling. It does not retry the getter.
 5. **Handle other templates.** For an eligible loop with more complex partial code, FastErb can reuse Rails' compiled template method through `_run` with separate locals and a fresh buffer. When the loop itself is ineligible, the original Erubi loop runs.
 
+The [multi-local path](../README.md#small-lists) keeps the original Ruby iterator and reuses a resolved Rails template for supported calls with multiple locals. It also covers a hash entry as the source of the collection.
+
 Collection rendering has a separate entry point. FastErb retains the Rails collection iterator and rendered-template objects. Layouts, cached collections, explicit collection locals, or references to implicit iteration variables can prevent this optimization.
 
 ## Combining helpers

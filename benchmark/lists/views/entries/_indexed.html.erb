@@ -1,0 +1,7 @@
+<% payload[:entries].each_with_index do |entry, index| %>
+  <%= link_to entry_path(entry.id), class: "entry" do %>
+    <%= image_tag entry.image, alt: entry.name, loading: "lazy" %>
+    <% if index.even? %><em><%= entry.label %></em><% end %>
+    <%= entry.name %>
+  <% end %>
+<% end %>
