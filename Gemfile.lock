@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    fast_erb (0.3.1)
+    fast_erb (0.3.2)
       actionview (~> 8.1.0)
       railties (~> 8.1.0)
 
@@ -143,14 +143,15 @@ PLATFORMS
   arm64-darwin-24
 
 DEPENDENCIES
-  actioncable (= 8.1.2)
-  activejob (= 8.1.2)
-  activerecord (= 8.1.2)
+  actioncable (~> 8.1.0)
+  activejob (~> 8.1.0)
+  activerecord (~> 8.1.0)
   fast_erb!
+  i18n (~> 1.14)
   minitest
-  railties (= 8.1.2)
+  railties (~> 8.1.0)
   sqlite3 (= 2.9.0)
-  turbo-rails (= 2.0.23)
+  turbo-rails (~> 2.0)
 
 BUNDLED WITH
    2.4.10

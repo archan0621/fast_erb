@@ -6,28 +6,43 @@ module FastErb
     DEFAULT_CONTENT = PRE_CONTENT.default_proc
 
     def self.install!
-      return unless defined?(::Turbo::Engine) && Gem.loaded_specs["turbo-rails"]&.version.to_s == "2.0.23"
+      return unless defined?(::Turbo::Engine)
       return unless DEFAULT_CONTENT&.source_location&.first&.end_with?("/helpers/tag_helper.rb")
 
-      if defined?(::Turbo::FramesHelper) && ::Turbo::FramesHelper.instance_method(:turbo_frame_tag).owner == ::Turbo::FramesHelper
+      if defined?(::Turbo::FramesHelper) &&
+         Compatibility.signature?(::Turbo::FramesHelper, :turbo_frame_tag, :rest, :src, :target, :keyrest, :block) &&
+         ::Turbo::FramesHelper.instance_method(:turbo_frame_tag).source_location&.first&.end_with?("/turbo/frames_helper.rb")
         ::Turbo::FramesHelper.prepend(Frames)
       end
       ActiveSupport.on_load(:turbo_streams_tag_builder) do
-        if instance_method(:turbo_stream_action_tag).owner == ::Turbo::Streams::ActionHelper &&
-           instance_method(:convert_to_turbo_stream_dom_id).owner == ::Turbo::Streams::ActionHelper &&
-           instance_method(:tag).owner == ActionView::Helpers::TagHelper
-          prepend Streams
-        end
-        if instance_method(:initialize).source_location&.first&.end_with?("/turbo/streams/tag_builder.rb")
-          prepend StreamFormats
-        end
-        if self < Streams && %i[action render_template update replace].all? { |name|
-          method = instance_method(name)
-          method.owner == self && method.source_location&.first&.end_with?("/turbo/streams/tag_builder.rb")
-        }
-          prepend BlockActions
+        FastErb::TurboHelpers.install_streams(self)
+      end
+    end
+
+    def self.install_streams(builder)
+      if defined?(::Turbo::Streams::ActionHelper)
+        helper = ::Turbo::Streams::ActionHelper
+        if Compatibility.signature?(builder, :turbo_stream_action_tag, :req, :target, :targets, :template, :keyrest, owner: helper) &&
+           Compatibility.signature?(builder, :convert_to_turbo_stream_dom_id, :req, :include_selector, owner: helper) &&
+           builder.method_defined?(:tag) && builder.instance_method(:tag).owner == ActionView::Helpers::TagHelper
+          builder.prepend(Streams)
         end
       end
+
+      if stock_builder_method?(builder, :initialize, :req)
+        builder.prepend(StreamFormats)
+      end
+      return unless builder < Streams
+      return unless stock_builder_method?(builder, :action, :req, :req, :opt, :method, :allow_inferred_rendering, :keyrest, :block) &&
+                    stock_builder_method?(builder, :render_template, :req, :opt, :allow_inferred_rendering, :keyrest, :block)
+      if %i[update replace].all? { |name| stock_builder_method?(builder, name, :req, :opt, :method, :keyrest, :block) }
+        builder.prepend(BlockActions)
+      end
+    end
+
+    def self.stock_builder_method?(builder, name, *parameters)
+      Compatibility.signature?(builder, name, *parameters) &&
+        builder.instance_method(name).source_location&.first&.end_with?("/turbo/streams/tag_builder.rb")
     end
 
     # Custom elements normally go through TagBuilder#method_missing. Keep

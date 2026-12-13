@@ -3,7 +3,9 @@
 module FastErb
   module Translations
     def self.install!
-      return unless I18n::VERSION == "1.14.8" && I18n.method(:translate).owner == I18n::Base
+      return unless Compatibility.simple_backend? && I18n.method(:translate).owner == I18n::Base &&
+                    I18n.respond_to?(:normalize_keys) && I18n.method(:normalize_keys).owner == I18n::Base &&
+                    I18n.method(:normalize_keys).parameters.map(&:first) == %i[req req req opt]
       helper = ActionView::Helpers::TranslationHelper
       return unless %i[t translate].all? { |m| helper.instance_method(m).owner == helper }
       helper.prepend(PlainText)

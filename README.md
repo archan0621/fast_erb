@@ -18,10 +18,25 @@ If each row renders five more partials, a list of 8,400 users requires 50,400 ro
 
 Helpers can dominate rendering time even when a view has no partials. FastErb also handles common calls to `link_to`, `number_to_currency`, `time_tag`, and Turbo helpers independently of loop compilation.
 
+## Compatibility in 0.3.2
+
+FastErb checks the framework APIs used by each optimization. A Rails patch upgrade no longer disables template reuse, route generation or native attribute reads solely because the version changed. A detached row verifies the layout and type conversion used by the native reader. Turbo and I18n integrations check supported methods and signatures independently. Unsupported operations use the original framework path.
+
+On Rails 8.1.3 the previous checkout at `9f8779c` missed all 12 expected multi-local calls in the regression test. The new build exercised all 12. The [comparison](benchmark/results/compatibility-8.1.3.json.gz) uses the same 30-row templates, eight warmups and 100 timed requests. Times are median / p95 view milliseconds. Both runs used native extensions. All 1,728 responses per engine matched across runs, including other list sizes and warmups.
+
+| Template | Previous FastErb | Updated FastErb | Updated run, stock Rails |
+| --- | ---: | ---: | ---: |
+| Shorthand | 0.616 / 0.770 | 0.405 / 0.479 | 0.803 / 0.876 |
+| Explicit | 0.628 / 0.758 | 0.409 / 0.479 | 0.819 / 0.911 |
+| Stream append | 0.713 / 0.823 | 0.444 / 0.525 | 0.923 / 1.075 |
+| Indexed | 0.330 / 0.409 | 0.258 / 0.309 | 0.446 / 0.488 |
+
+The [compatibility matrix](.github/workflows/compatibility.yml) exercises Rails 8.1.2 and 8.1.3, two Turbo and I18n combinations, and a floating Rails 8.1.x job. The latter checks for changes in future releases. The historical measurements below retain their original dependencies.
+
 ## Rendering changes in 0.3.1
 
 - **Multiple locals.** The [compiler](lib/fast_erb/compiler.rb) recognizes a literal partial path with two or more named local variables after an `each` or `each_with_index` block opens. [Template reuse](lib/fast_erb/named_partial.rb) works with shorthand calls, explicit `locals:` and an optional `formats: [:html]` on the explicit form. Ruby evaluates the receiver and runs the loop. Rails receives fresh locals for each render. The resolved template lives only for that call site during the current template execution.
-- **Compatibility.** The new lookup optimization targets Action View 8.1.2. Custom rendering methods, strict locals, dynamic paths, helper arguments and active partial instrumentation can select the original Rails call. A change in lookup details, prefixes or view paths invalidates reuse. Exceptions propagate without replaying the row.
+- **Compatibility.** The original 0.3.1 measurements used Action View 8.1.2. Custom rendering methods, strict locals, dynamic paths, helper arguments and active partial instrumentation can select the original Rails call. A change in lookup details, prefixes or view paths invalidates reuse. Exceptions propagate without replaying the row.
 - **Block output.** Rails still captures block links and resolves image URLs. The [native tag writer](ext/fast_erb/tags.h) can append a trusted UTF-8 SafeBuffer directly. Mutated buffers and unsupported values retain the existing escaping path.
 - **Turbo.** A string ID with a single string class can skip dynamic frame tag name conversion. Rails handles capture and attribute escaping. [Stream helpers](lib/fast_erb/turbo_helpers.rb) check late extensions, per-view format overrides and custom tag prefixes. The gem preserves action boundaries.
 
@@ -218,9 +233,9 @@ The first update represented 30,272 bytes across recipients in every strategy. T
 
 ## Installation
 
-FastErb requires Ruby 3.2 or later and Rails 8.1.x. The reference environment uses Rails 8.1.2, turbo-rails 2.0.23, and I18n 1.14.8. Some optimizations check exact dependency versions. Review the [compatibility notes](docs/architecture.md#compatibility-and-rollout) before deploying.
+FastErb requires Ruby 3.2 or later and Rails 8.1.x. The reference environment uses Rails 8.1.2, turbo-rails 2.0.23, and I18n 1.14.8. Eligibility depends on the available APIs. Review the [compatibility notes](docs/architecture.md#compatibility-and-rollout) before deploying.
 
-For the 0.3.1 build, use a checkout containing this version. Bundler builds the native extension for a Git dependency. For a local path, run `bundle exec rake compile` in the checkout first.
+For the 0.3.2 build, use a checkout containing this version. Bundler builds the native extension for a Git dependency. For a local path, run `bundle exec rake compile` in the checkout first.
 
 ```ruby
 gem "fast_erb", path: "/absolute/path/to/fast_erb"
@@ -232,6 +247,8 @@ FastErb activates when Rails loads Action View with code reloading disabled and 
 
 ```ruby
 ActionView::Base
+FastErb.integration_status
+# Reports hook availability. Individual calls can still fall back to Rails.
 ActionView::Template::Handlers::ERB.erb_implementation.name
 # => "FastErb::Compiler" when active
 

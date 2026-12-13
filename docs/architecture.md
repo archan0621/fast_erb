@@ -51,9 +51,9 @@ The [Railtie](../lib/fast_erb.rb) installs the compiler and prepends modules to 
 | Integration | Reference version | Scope |
 | --- | --- | --- |
 | CRuby | 3.2.2 on macOS arm64 | Native code requires a compatible build. Ruby-only operation is tested separately. |
-| Rails | 8.1.2 | Route and native attribute optimizations check for this patch version. |
-| turbo-rails | 2.0.23 | Turbo-specific hooks check for this version. |
-| I18n | 1.14.8 | Date and plain translation paths check for this version. Number formatting also checks converter and catalog behavior. |
+| Rails | 8.1.2 and 8.1.3 | Template and route signatures, method owners and an isolated attribute layout probe. |
+| turbo-rails | 2.0.22 and 2.0.23 | Frame and stream helpers check method signatures separately. |
+| I18n | 1.14.8 and 1.15.2 | Date and translation paths check the backend and method signatures. Number formatting also checks converter and catalog behavior. |
 
 Partial event subscribers, annotated templates, custom resolvers, and renderer overrides can disable loop optimizations. Changing view paths, locale, or notification subscriptions inside an inlined field getter is unsupported. Method overrides installed after initialization may invalidate earlier checks.
 

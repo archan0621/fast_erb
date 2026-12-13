@@ -1,6 +1,6 @@
 Gem::Specification.new do |spec|
   spec.name = "fast_erb"
-  spec.version = "0.3.1"
+  spec.version = "0.3.2"
   spec.summary = "Accelerate ERB rendering, view helpers and repeated partials in Rails"
   spec.authors = ["fast_erb contributors"]
   spec.homepage = "https://github.com/archan0621/fast_erb"

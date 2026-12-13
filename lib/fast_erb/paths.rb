@@ -3,24 +3,35 @@
 module FastErb
   module Paths
     def self.install!
-      return unless defined?(ActionDispatch::Routing::RouteSet) && ActionPack::VERSION::STRING == "8.1.2"
+      return unless defined?(ActionDispatch::Routing::RouteSet::NamedRouteCollection::UrlHelper::OptimizedUrlHelper) &&
+                    defined?(ActionDispatch::Journey::Format::Parameter) &&
+                    defined?(ActionDispatch::Journey::Format::ESCAPE_SEGMENT) &&
+                    defined?(ActionDispatch::Journey::Route)
       helper = ActionDispatch::Routing::RouteSet::NamedRouteCollection::UrlHelper::OptimizedUrlHelper
+      return unless Compatibility.signature?(helper, :optimized_helper, :req) &&
+                    helper.private_method_defined?(:raise_generation_error) &&
+                    ActionDispatch::Journey::Format::Parameter.method_defined?(:escape) &&
+                    ActionDispatch::Journey::Format::Parameter.method_defined?(:escaper)
       return unless helper.instance_method(:optimized_helper).source_location&.first&.end_with?("/routing/route_set.rb")
       return unless ActionDispatch::Journey::Route.instance_method(:format).source_location&.first&.end_with?("/journey/route.rb")
 
       helper.prepend(SingleSegment)
       return unless defined?(NativePaths) && FastErb::Buffer.native?
+      return unless defined?(ActionDispatch::Routing::RouteSet::PATH) &&
+                    Compatibility.signature?(helper, :call, :req, :req, :req, :req, :req)
       return unless helper.instance_method(:call).source_location&.first&.end_with?("/routing/route_set.rb")
       return unless Integer.instance_method(:to_param).source_location&.first&.end_with?("/core_ext/object/to_query.rb")
       return unless ActionDispatch::Http::URL.method(:path_for).source_location&.first&.end_with?("/action_dispatch/http/url.rb")
 
       NativePaths.register_strategy(ActionDispatch::Routing::RouteSet::PATH)
       helper.prepend(NativePaths)
+    rescue NameError
+      nil
     end
 
     def self.numeric_prefix(helper)
       parts = helper.instance_variable_get(:@required_parts)
-      return unless parts.size == 1
+      return unless parts.instance_of?(Array) && parts.size == 1
       segments = plan(helper.instance_variable_get(:@route), parts.first)
       return unless segments && segments.first.encoding == Encoding::UTF_8 &&
                     segments.last.escaper.equal?(ActionDispatch::Journey::Format::ESCAPE_SEGMENT)
@@ -60,10 +71,12 @@ module FastErb
       return unless route.instance_of?(ActionDispatch::Journey::Route)
       format = route.instance_variable_get(:@path_formatter)
       return unless format.instance_of?(ActionDispatch::Journey::Format)
-      parts = format.instance_variable_get(:@parts).dup
+      parts = format.instance_variable_get(:@parts)
+      return unless parts.instance_of?(Array)
+      parts = parts.dup
       if parts.last.instance_of?(ActionDispatch::Journey::Format)
         extension = parts.pop.instance_variable_get(:@parts)
-        return unless extension.size == 2 && extension.first == "." &&
+        return unless extension.instance_of?(Array) && extension.size == 2 && extension.first == "." &&
                       extension.last.instance_of?(ActionDispatch::Journey::Format::Parameter) &&
                       extension.last.name == :format && key != :format
       end
@@ -77,7 +90,7 @@ module FastErb
       private
 
       def optimized_helper(args)
-        return super unless @arg_size == 1
+        return super unless @arg_size == 1 && @required_parts.instance_of?(Array) && @required_parts.size == 1
         unless defined?(@_fast_erb_path)
           return super if frozen?
           @_fast_erb_path = Paths.plan(@route, @required_parts.first)

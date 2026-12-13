@@ -22,9 +22,10 @@ module FastErb
       helper = ActionView::Helpers::TranslationHelper
       tag = ActionView::Helpers::DateHelper
       return if helper < Localize
-      return unless I18n::VERSION == "1.14.8" && defined?(I18n::Backend::Simple::Implementation) &&
-                    I18n::Backend::Simple.public_method_defined?(:translations) &&
-                    I18n::Config.public_method_defined?(:available_locales_set)
+      return unless Compatibility.simple_backend? &&
+                    Compatibility.signature?(I18n::Backend::Simple, :localize, :req, :req, :opt, :opt, owner: I18n::Backend::Base) &&
+                    Compatibility.signature?(I18n::Backend::Simple, :translate_localization_format,
+                                             :req, :req, :req, :req, owner: I18n::Backend::Base)
       return unless %i[l localize].all? do |name|
         method = helper.instance_method(name)
         method.owner == helper && method.source_location&.first&.end_with?("/helpers/translation_helper.rb")

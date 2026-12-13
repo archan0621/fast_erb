@@ -12,11 +12,23 @@ module FastErb
             (?:(?<first>#{HTML})\s*,\s*)?locals:\s*\{\s*(?<args>#{LOCALS})\s*\}
             (?:\s*,\s*(?<last>#{HTML}))?\s*\z/x
 
+    # Called during ERB compilation, never in the row loop.
+    def self.compatible?
+      Compatibility.signature?(ActionView::Template, :render, :req, :req, :opt, :implicit_locals, :add_to_stack, :block) &&
+        Compatibility.signature?(ActionView::Base, :in_rendering_context, :req) &&
+        Compatibility.signature?(ActionView::LookupContext, :find_template, :req, :opt, :opt, :opt, :opt,
+                                 owner: ActionView::LookupContext::ViewPaths) &&
+        Compatibility.signature?(ActionView::PartialRenderer, :render_partial_template, :req, :req, :req, :req, :req) &&
+        Compatibility.signature?(ActionView::PartialRenderer, :find_template, :req, :req)
+    rescue NameError
+      false
+    end
+
     def self.expression(code, variable)
       match = SHORT.match(code.strip)
       long = !match
       match ||= LONG.match(code.strip)
-      return unless match
+      return unless match && compatible?
       return if long && match[:first] && match[:last]
       args = match[:args].split(",").map { |pair| pair.split(":").map(&:strip) }
       keys = args.map(&:first)
@@ -33,7 +45,6 @@ module FastErb
     def initialize(view, path, keys, html, long)
       @view, @long, @html = view, long, html
       return unless ActionView::Base === view
-      return unless ActionView::VERSION::STRING == "8.1.2"
       return unless FastErb.supported?(view, view.output_buffer)
       @lookup = view.lookup_context
       return unless @lookup.instance_of?(ActionView::LookupContext)
