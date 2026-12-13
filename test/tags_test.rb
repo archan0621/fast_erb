@@ -33,6 +33,8 @@ if ENV["FAST_ERB_TAG_PROBE"] == "1"
       def safe.html_safe? = true
       inputs << safe
       inputs.each_with_index do |value, i|
+        record("block-text-#{i}") { v.link_to("/a", title: "item") { value } }
+        record("block-url-#{i}") { v.link_to(value, class: "entry") { "<item>" } } if String === value
         record("link-#{i}") { v.link_to(value, "/test?a=\"&b='") }
         record("href-#{i}") { v.link_to("link", value) } if String === value
         record("attr-#{i}") { v.link_to("link", "/", data: { turbo_frame: value }) }
@@ -54,6 +56,7 @@ if ENV["FAST_ERB_TAG_PROBE"] == "1"
         { style: "color:red", loading: "lazy", target: "_top", data: { controller: "frame" } }
       ]
       opts.each_with_index do |attrs, i|
+        record("block-attrs-#{i}") { v.link_to("/x?x=1&y=2", attrs) { v.tag.em("<text>") } }
         record("link-attrs-#{i}") { v.link_to("<test>", "/test", attrs) }
         record("tag-attrs-#{i}") { v.tag.span("<test>", **attrs) }
         record("attrs-#{i}") { v.tag.attributes(attrs) }
@@ -70,6 +73,36 @@ if ENV["FAST_ERB_TAG_PROBE"] == "1"
       record("link-block-unsafe-buffer") do
         v.link_to("/a") { "<unsafe>".html_safe.tap(&:upcase!) }
       end
+      record("link-block-snapshot") do
+        url = +"/before"
+        data = { turbo_frame: "content" }
+        attrs = { class: "original", data: data }
+        v.link_to(url, attrs) do
+          attrs.clear
+          data[:turbo_frame] = %q{"changed&}
+          data[:values] = [1, 2]
+          url.replace("/after?i=1&j=2")
+          v.concat(v.tag.strong("<hello>"))
+          v.concat(" & ")
+          v.concat(v.link_to("/b") { "inner" })
+        end
+      end
+      record("link-block-error") do
+        calls = 0
+        begin
+          v.link_to("/x", class: "title") { calls += 1; raise "stop" }
+        rescue RuntimeError => e
+          "#{calls}:#{e.message}:#{v.output_buffer}"
+        end
+      end
+      [-1, 0, 17, 2**65, 3.5, nil, "auto"].each_with_index do |dimension, i|
+        record("dimensions-#{i}") { v.tag.img(width: dimension, height: dimension, alt: "x&y") }
+        record("link-image-#{i}") do
+          v.link_to("/view", class: "entry") do
+            v.image_tag("/assets/preview.png", width: dimension, height: 18, alt: "<&>")
+          end
+        end
+      end
       record("tag-block") { v.tag.div(id: "outer") { v.tag.b("foo") } }
       record("turbo") { v.turbo_frame_tag("frame", target: "_top") { v.tag.b("abc") } }
       record("long-attrs") { v.link_to("가" * 300, "/path?a=1&b=2", title: "<>" * 1500) }
@@ -78,8 +111,10 @@ if ENV["FAST_ERB_TAG_PROBE"] == "1"
       # Custom hooks may appear after a view has already built links.
       def v.url_for(options) = "/prefix#{options}"
       record("custom-url") { v.link_to("label", "/foo") }
+      record("custom-url-block") { v.link_to("/foo") { "label" } }
       def v.content_tag(...) = "wrapped:#{super}".html_safe
       record("custom-tag") { v.link_to("label", "/foo") }
+      record("custom-tag-block") { v.link_to("/foo") { "label" } }
 
       builder = v.tag
       def builder.tag_options(*) = ' title="extra"'

@@ -18,6 +18,73 @@ If each row renders five more partials, a list of 8,400 users requires 50,400 ro
 
 Helpers can dominate rendering time even when a view has no partials. FastErb also handles common calls to `link_to`, `number_to_currency`, `time_tag`, and Turbo helpers independently of loop compilation.
 
+## Rendering changes in 0.3.3
+
+With 30 rows, a partial containing a block link and an image took **0.278 ms** at the median, down from **0.495 ms** in 0.3.2 and **0.626 ms** in stock Rails. That is 44% less view time than the previous native build and 56% less than Rails. Median allocations fell from 2,416 to 1,517 per render between native builds. The same templates run in all three configurations.
+
+* **Partial locals.** A named partial can reuse a resolved template when its locals mix variables with simple quoted strings, decimal numbers or symbols. Ruby evaluates the original arguments on each iteration. Interpolation, duplicate keys and unsupported expressions keep the original render call.
+* **Block links.** The native extension prepares supported symbol keys and a plain string URL before calling Rails’ `content_tag`. Rails captures the block once. A shallow copy preserves changes to nested values during capture. Explicit `href`, `method`, custom routing and unsupported options go through Rails.
+* **Images.** The ERB compiler escapes and assembles fixed `alt`, `class`, `id`, `title`, `loading`, `decoding`, `width` and `height` attributes in their original order. Rails still resolves each source at render time. Current loading and decoding defaults apply when omitted. Dynamic attributes, `srcset`, `size` and custom builders use the original helper. The native tag writer also handles small integer dimensions on the general path.
+
+### Helper measurements
+
+The [helper benchmark](benchmark/helpers/run.rb) renders seven versions of the same HTML. Both partials use a block link and an image. `literal` passes the row and three literal locals, while `variable` passes the row and a style variable. Only the style and row affect output. `inline` renders both helpers in the loop. `dynamic` reads the image width from the row. `link` and `image` each use one helper and write the other tag directly. `direct` uses ERB for both tags and serves as an output control for root-relative URLs.
+
+Times are **median / p95 milliseconds** for a complete view. Objects are median allocations for Rails / 0.3.2 native / 0.3.3 native. The Rails column comes from the 0.3.3 native comparison. The [raw measurements](benchmark/results/helpers-0.3.3.json.gz) include the separate Rails control for every run.
+
+| Rows | Case | Rails | 0.3.2 native | 0.3.3 native | 0.3.3 Ruby | Objects |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 30 | literal | 0.626 / 0.740 | 0.495 / 0.608 | 0.278 / 0.364 | 0.410 / 0.471 | 2806 / 2416 / 1517 |
+| 30 | variable | 0.605 / 0.817 | 0.403 / 0.437 | 0.281 / 0.326 | 0.440 / 0.493 | 2776 / 1997 / 1517 |
+| 30 | inline | 0.366 / 0.481 | 0.251 / 0.305 | 0.157 / 0.217 | 0.277 / 0.329 | 1940 / 1550 / 1125 |
+| 30 | dynamic | 0.366 / 0.431 | 0.248 / 0.324 | 0.170 / 0.228 | 0.331 / 0.416 | 1940 / 1550 / 1155 |
+| 30 | link | 0.160 / 0.222 | 0.072 / 0.109 | 0.059 / 0.105 | 0.150 / 0.202 | 980 / 620 / 555 |
+| 30 | image | 0.223 / 0.325 | 0.190 / 0.228 | 0.115 / 0.159 | 0.141 / 0.185 | 1065 / 975 / 615 |
+| 30 | direct | 0.033 / 0.042 | 0.023 / 0.025 | 0.022 / 0.031 | 0.032 / 0.034 | 105 / 45 / 45 |
+
+At 30 rows, the gap between the literal partial and the inline loop shrank from 0.244 to 0.121 ms. Even with no partial, the two helpers together dropped from 0.251 to 0.157 ms. These differences compare whole renders and cannot be added as independent component costs. At one row, the literal median changed by only 0.001 ms and p95 rose from 0.040 to 0.043 ms. The Ruby-only build skips native link handling. Its 30-row link median was 0.150 ms versus 0.143 ms in its own Rails control.
+
+<details>
+<summary>One and 100 rows</summary>
+
+| Rows | Case | Rails | 0.3.2 native | 0.3.3 native | 0.3.3 Ruby | Objects |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | literal | 0.040 / 0.053 | 0.034 / 0.040 | 0.033 / 0.043 | 0.040 / 0.044 | 138 / 125 / 125 |
+| 1 | variable | 0.040 / 0.053 | 0.040 / 0.072 | 0.033 / 0.043 | 0.040 / 0.048 | 137 / 141 / 125 |
+| 1 | inline | 0.032 / 0.041 | 0.027 / 0.033 | 0.022 / 0.028 | 0.028 / 0.034 | 113 / 100 / 81 |
+| 1 | dynamic | 0.031 / 0.043 | 0.026 / 0.040 | 0.022 / 0.032 | 0.031 / 0.036 | 113 / 100 / 82 |
+| 1 | link | 0.023 / 0.031 | 0.019 / 0.023 | 0.017 / 0.022 | 0.024 / 0.026 | 81 / 69 / 62 |
+| 1 | image | 0.026 / 0.034 | 0.024 / 0.030 | 0.019 / 0.024 | 0.022 / 0.026 | 79 / 76 / 64 |
+| 1 | direct | 0.017 / 0.023 | 0.015 / 0.019 | 0.014 / 0.017 | 0.016 / 0.019 | 47 / 45 / 45 |
+| 100 | literal | 1.996 / 2.265 | 1.526 / 1.786 | 0.881 / 1.049 | 1.361 / 1.539 | 9246 / 7946 / 4877 |
+| 100 | variable | 1.970 / 2.180 | 1.230 / 1.414 | 0.872 / 1.072 | 1.357 / 1.451 | 9146 / 6477 / 4877 |
+| 100 | inline | 1.175 / 1.377 | 0.815 / 1.002 | 0.510 / 0.633 | 0.910 / 1.004 | 6350 / 5050 / 3645 |
+| 100 | dynamic | 1.179 / 1.378 | 0.815 / 0.984 | 0.548 / 0.664 | 1.077 / 1.184 | 6350 / 5050 / 3745 |
+| 100 | link | 0.491 / 0.579 | 0.228 / 0.268 | 0.188 / 0.239 | 0.482 / 0.523 | 3150 / 1950 / 1745 |
+| 100 | image | 0.711 / 0.774 | 0.614 / 0.719 | 0.362 / 0.446 | 0.418 / 0.496 | 3445 / 3145 / 1945 |
+| 100 | direct | 0.066 / 0.081 | 0.038 / 0.064 | 0.036 / 0.050 | 0.063 / 0.067 | 245 / 45 / 45 |
+
+</details>
+
+The runs used installed gems on arm64 macOS, Ruby 3.2.2, Rails 8.1.3, turbo-rails 2.0.23 and I18n 1.14.8. Each worker reused one view context with GC enabled. Each case and size had 10 warmups and 100 timed renders in rotating order. Rows and URLs changed between samples. Timing covers `view.render` and excludes input creation, cold setup, SQL, middleware and browser work. Each run checked 2,310 output pairs including warmups. All variants matched byte for byte within each worker, and SHA-256 digests matched across all six workers. The runner also checks row order and escaped query separators.
+
+The installed package passed 93 tests per configuration with native code enabled and disabled on Rails 8.1.2 and 8.1.3 with turbo-rails 2.0.23 and I18n 1.14.8, plus Rails 8.1.3 with turbo-rails 2.0.22 and I18n 1.15.2. On Rails 8.1.3 the native build also matched Rails on 1,728 list responses, 114 rendering suite responses, 180 production suite requests and 48 Turbo responses.
+
+### Request latency in 0.3.3
+
+The separate [request benchmark](benchmark/worker.rb) renders a nested table through Rack. The usual 8,400 rows took about 240 ms in stock Rails, so a second run increased only the row count by 25% to approach 300 ms. Both runs used the native build with YJIT off, three warmups and 30 timed requests per format. All 198 response pairs matched after normalizing the masked CSRF token in frame responses. The [request data](benchmark/results/requests-0.3.3.json.gz) includes view and Rack timings in milliseconds.
+
+| Rows | Format | Rails view p50 / p95 | FastErb view p50 / p95 | FastErb Rack p50 / p95 | View speedup |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 8,400 | html | 240.45 / 265.02 | 7.42 / 7.87 | 8.36 / 8.79 | 32.39× |
+| 8,400 | frame | 240.02 / 245.41 | 7.97 / 15.41 | 8.96 / 16.41 | 30.10× |
+| 8,400 | stream | 242.68 / 249.55 | 7.41 / 8.72 | 8.36 / 9.77 | 32.73× |
+| 10,500 | html | 287.81 / 305.67 | 9.49 / 10.20 | 10.65 / 11.35 | 30.33× |
+| 10,500 | frame | 286.98 / 295.46 | 9.43 / 10.10 | 10.64 / 11.29 | 30.43× |
+| 10,500 | stream | 287.87 / 299.18 | 9.35 / 9.97 | 10.51 / 11.09 | 30.80× |
+
+This workload exercises nested partials and buffer writes. Its speedup includes optimizations from earlier versions. The helper measurements above show the incremental changes for link and image workloads. Neither test predicts database, network or browser latency.
+
 ## Compatibility in 0.3.2
 
 FastErb checks the framework APIs used by each optimization. A Rails patch upgrade no longer disables template reuse, route generation or native attribute reads solely because the version changed. A detached row verifies the layout and type conversion used by the native reader. Turbo and I18n integrations check supported methods and signatures independently. Unsupported operations use the original framework path.
@@ -235,7 +302,7 @@ The first update represented 30,272 bytes across recipients in every strategy. T
 
 FastErb requires Ruby 3.2 or later and Rails 8.1.x. The reference environment uses Rails 8.1.2, turbo-rails 2.0.23, and I18n 1.14.8. Eligibility depends on the available APIs. Review the [compatibility notes](docs/architecture.md#compatibility-and-rollout) before deploying.
 
-For the 0.3.2 build, use a checkout containing this version. Bundler builds the native extension for a Git dependency. For a local path, run `bundle exec rake compile` in the checkout first.
+For the 0.3.3 build, use a checkout containing this version. Bundler builds the native extension for a Git dependency. For a local path, run `bundle exec rake compile` in the checkout first.
 
 ```ruby
 gem "fast_erb", path: "/absolute/path/to/fast_erb"
@@ -283,6 +350,10 @@ Use the same Ruby version for compilation and execution. To build a standalone p
 Run the list suite with each backend and smoke-test the other workloads.
 
 ```sh
+REPORT=/tmp/helpers.json bundle exec ruby benchmark/helpers/run.rb
+FAST_ERB_DISABLE_NATIVE=1 REPORT=/tmp/helpers-ruby.json bundle exec ruby benchmark/helpers/run.rb
+ROWS=8400 SAMPLES=30 bundle exec ruby benchmark/run.rb --check
+ROWS=10500 SAMPLES=30 bundle exec ruby benchmark/run.rb --check
 REPORT=/tmp/lists.json bundle exec ruby benchmark/lists/run.rb
 FAST_ERB_DISABLE_NATIVE=1 REPORT=/tmp/ruby.json bundle exec ruby benchmark/lists/run.rb
 ROWS=200 SAMPLES=3 bundle exec ruby benchmark/run.rb

@@ -83,6 +83,9 @@ module FastErb
           code = expression
         end
       end
+      if !@escape && indicator == "=" && code.match?(/\A\s*image_tag\b/)
+        code = ImageCall.expression(code) || code
+      end
       @after_iterator = false
       super(indicator, code)
     end

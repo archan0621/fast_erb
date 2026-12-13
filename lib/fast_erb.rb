@@ -53,6 +53,8 @@ module FastErb
           require_relative "fast_erb/dates"
           require_relative "fast_erb/translations"
           require_relative "fast_erb/tags"
+          require_relative "fast_erb/images"
+          require_relative "fast_erb/image_call"
           require_relative "fast_erb/turbo_helpers"
           FastErb::Buffer.install!
           FastErb::Attributes.install!
@@ -61,6 +63,7 @@ module FastErb
           FastErb::Dates.install!
           FastErb::Translations.install!
           FastErb::Tags.install!
+          FastErb::Images.install!
           FastErb::TurboHelpers.install!
           ActionView::CollectionRenderer.prepend(FastErb::Collections)
           handler.erb_implementation = FastErb::Compiler

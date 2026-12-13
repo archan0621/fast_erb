@@ -1,8 +1,8 @@
 /* Optional Rails tag paths. Unknown keys, booleans, JSON, safe strings and
  * objects with singleton methods are handled by the original Ruby methods. */
-static ID tag_eligible, tag_eligible_for, tag_builder;
+static ID tag_eligible, tag_eligible_for, tag_builder, tag_content;
 static VALUE tag_module, tag_names, data_names, tag_builder_class;
-static VALUE data_key, href_key, method_key, pre_content, link_name;
+static VALUE data_key, href_key, method_key, pre_content, link_name, width_key, height_key;
 
 static void load_tag_maps(void)
 {
@@ -52,11 +52,15 @@ static int write_attr(VALUE key, VALUE value, VALUE arg)
     }
 
     VALUE name = rb_hash_lookup(state->names, key);
-    if (NIL_P(name) || !tag_string(value)) goto unsupported;
+    if (NIL_P(name)) goto unsupported;
+    int dimension = !state->link && state->names == tag_names && FIXNUM_P(value) &&
+        (name == rb_hash_lookup(tag_names, width_key) || name == rb_hash_lookup(tag_names, height_key));
+    if (!dimension && !tag_string(value)) goto unsupported;
     rb_str_cat(state->out, " ", 1);
     rb_str_append(state->out, name);
     rb_str_cat(state->out, "=\"", 2);
-    append_escaped(state->out, value);
+    if (dimension) append_integer(state->out, FIX2LONG(value));
+    else append_escaped(state->out, value);
     rb_str_cat(state->out, "\"", 1);
     return ST_CONTINUE;
 unsupported:
@@ -127,12 +131,28 @@ fallback:
     return rb_call_super(argc, argv);
 }
 
+/* Rails stringifies top-level keys before capture. Preserve references to
+ * the values: the block may edit an existing string or nested data hash. */
+static int copy_link_option(VALUE key, VALUE value, VALUE arg)
+{
+    VALUE *copy = (VALUE *)arg;
+    if (!SYMBOL_P(key) || key == href_key || key == method_key ||
+        (key != data_key && NIL_P(rb_hash_lookup(tag_names, key)))) {
+        *copy = Qnil;
+        return ST_STOP;
+    }
+    rb_hash_aset(*copy, rb_sym2str(key), value);
+    return ST_CONTINUE;
+}
+
 static VALUE fast_link(int argc, VALUE *argv, VALUE self)
 {
-    if ((argc != 2 && argc != 3) || rb_block_given_p() ||
-        !tag_string(argv[0]) || !tag_string(argv[1])) goto fallback;
+    int block = rb_block_given_p();
+    int required = block ? 1 : 2;
+    if ((argc != required && argc != required + 1) ||
+        !tag_string(argv[0]) || (!block && !tag_string(argv[1]))) goto fallback;
     load_tag_maps();
-    VALUE attrs = argc == 3 ? argv[2] : Qnil;
+    VALUE attrs = argc > required ? argv[required] : Qnil;
     /* Link attributes must be unambiguous symbol keys. Leave Rails in charge
      * of stringification collisions, :method, :remote, or explicit :href. */
     if (!NIL_P(attrs) && !plain_hash(attrs)) goto fallback;
@@ -148,6 +168,17 @@ static VALUE fast_link(int argc, VALUE *argv, VALUE self)
     }
     if (CLASS_OF(rb_ivar_get(self, tag_builder)) != tag_builder_class) goto fallback;
 
+    if (block) {
+        VALUE options = rb_hash_new();
+        if (!NIL_P(attrs)) rb_hash_foreach(attrs, copy_link_option, (VALUE)&options);
+        if (NIL_P(options)) goto fallback;
+        rb_hash_aset(options, rb_sym2str(href_key), argv[0]);
+        VALUE args[] = { link_name, options };
+        /* No retries past this point. Rails owns capture and dispatches the
+         * completed block to the current builder, including any nested tags. */
+        return rb_funcall_passing_block(self, tag_content, 2, args);
+    }
+
     VALUE out = start_tag("<a", 2);
     if (!write_attrs(out, attrs, 1)) goto fallback;
     rb_str_cat(out, " href=\"", 7);
@@ -160,6 +191,16 @@ fallback:
     return rb_call_super(argc, argv);
 }
 
+/* Never reuse a per-view eligibility check after a singleton override,
+ * including private methods invisible to Object#singleton_methods. */
+static VALUE plain_context(VALUE module, VALUE view, VALUE builder)
+{
+    load_tag_maps();
+    return RB_TYPE_P(view, T_OBJECT) && CLASS_OF(view) == rb_obj_class(view) &&
+        CLASS_OF(builder) == tag_builder_class && rb_ivar_get(view, tag_builder) == builder
+        ? Qtrue : Qfalse;
+}
+
 static void init_fast_erb_tags(VALUE fast_erb)
 {
     VALUE tags = rb_define_module_under(fast_erb, "NativeTags");
@@ -167,6 +208,9 @@ static void init_fast_erb_tags(VALUE fast_erb)
     tag_eligible = rb_intern("standard_link?");
     tag_eligible_for = rb_intern("@_fast_erb_link_class");
     tag_builder = rb_intern("@tag_builder");
+    tag_content = rb_intern("content_tag");
+    width_key = ID2SYM(rb_intern("width"));
+    height_key = ID2SYM(rb_intern("height"));
     data_key = ID2SYM(rb_intern("data"));
     href_key = ID2SYM(rb_intern("href"));
     method_key = ID2SYM(rb_intern("method"));
@@ -178,6 +222,7 @@ static void init_fast_erb_tags(VALUE fast_erb)
     rb_global_variable(&pre_content);
     link_name = rb_obj_freeze(rb_utf8_str_new_cstr("a"));
     rb_global_variable(&link_name);
+    rb_define_singleton_method(tags, "plain_context?", plain_context, 2);
     rb_define_method(tags, "content_tag_string", fast_content_tag, -1);
     rb_define_method(tags, "tag_options", fast_tag_options, -1);
     rb_define_method(links, "link_to", fast_link, -1);

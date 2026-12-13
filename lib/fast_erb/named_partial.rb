@@ -4,7 +4,11 @@ module FastErb
   # A call-site-local template reference. Leave the receiver, iteration,
   # argument evaluation, local_assigns and the partial body to Ruby and Rails.
   class NamedPartial
-    PAIR = /#{IDENT}:\s*#{IDENT}/
+    # Match the entire list before extracting pairs. Do not split on commas
+    # or colons inside strings. Leave interpolation and expressions to Rails.
+    STRING = /"(?:[^"\\#\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*'/
+    NUMBER = /[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/
+    PAIR = /(#{IDENT}):(?!:)\s*(#{IDENT}|:#{IDENT}|#{NUMBER}|#{STRING})/
     LOCALS = /#{PAIR}(?:\s*,\s*#{PAIR})+/
     HTML = /formats:\s*\[\s*:html\s*\]/
     SHORT = /\Arender\s+(?<quote>["'])(?<path>#{PATH})\k<quote>\s*,\s*(?<args>#{LOCALS})\s*\z/
@@ -30,16 +34,20 @@ module FastErb
       match ||= LONG.match(code.strip)
       return unless match && compatible?
       return if long && match[:first] && match[:last]
-      args = match[:args].split(",").map { |pair| pair.split(":").map(&:strip) }
+      args = match[:args].scan(PAIR)
       keys = args.map(&:first)
       return unless keys.uniq == keys
-      return if args.flatten.any? { |word| ActiveSupport::Delegation::RUBY_RESERVED_KEYWORDS.include?(word) }
+      identifiers = args.map(&:last).grep(/\A#{IDENT}\z/).uniq
+      return if (keys + identifiers).any? { |word| ActiveSupport::Delegation::RUBY_RESERVED_KEYWORDS.include?(word) }
       # Bare identifiers may call helpers. Test lexical binding before doing
       # template lookup, and never evaluate arguments speculatively.
-      guards = args.map { |_, value| "defined?(#{value}) == 'local-variable'" }.join(" && ")
+      guards = identifiers.map { |value| "defined?(#{value}) == 'local-variable'" }
       html = !!(long && (match[:first] || match[:last]))
       plan = "::FastErb::NamedPartial.new(self, #{match[:path].dump}, #{keys.map(&:to_sym).inspect}, #{html}, #{long})"
-      "((#{guards} && (#{variable} ||= #{plan}).usable?) ? #{variable}.render({#{match[:args]}}) : (#{code}))"
+      guards << "(#{variable} ||= #{plan}).usable?"
+      # Keep the original literal tokens inside the per-row expression. Ruby
+      # applies the caller's string freezing and escape rules on every call.
+      "((#{guards.join(' && ')}) ? #{variable}.render({#{match[:args]}}) : (#{code}))"
     end
 
     def initialize(view, path, keys, html, long)

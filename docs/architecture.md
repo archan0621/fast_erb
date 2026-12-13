@@ -14,7 +14,7 @@ The benchmark [list](../benchmark/views/users/_list.html.erb) renders a [row](..
 4. **Write each row.** Eligible partials write into the parent buffer. If a field read raises a standard exception, FastErb rolls back the unfinished row and propagates the error through Rails' template error handling. It does not retry the getter.
 5. **Handle other templates.** For an eligible loop with more complex partial code, FastErb can reuse Rails' compiled template method through `_run` with separate locals and a fresh buffer. When the loop itself is ineligible, the original Erubi loop runs.
 
-The [multi-local path](../README.md#small-lists) keeps the original Ruby iterator and reuses a resolved Rails template for supported calls with multiple locals. It also covers a hash entry as the source of the collection.
+The [multi-local path](../README.md#small-lists) keeps the original Ruby iterator and reuses a resolved Rails template for supported calls with multiple locals. It supports collections read from a hash entry. The [argument parser](../lib/fast_erb/named_partial.rb) keeps simple literal tokens in the per-row call so mutable strings follow Ruby’s normal allocation rules.
 
 Collection rendering has a separate entry point. FastErb retains the Rails collection iterator and rendered-template objects. Layouts, cached collections, explicit collection locals, or references to implicit iteration variables can prevent this optimization.
 
@@ -31,7 +31,8 @@ The [native route helper](../ext/fast_erb/paths.h) handles simple integer paths 
 | Component | Optimized case | When Rails takes over |
 | --- | --- | --- |
 | [Output buffer](../ext/fast_erb/native.c) | Escape ordinary UTF-8 strings and append small integers directly. ARM64 builds can scan long strings with NEON. | Custom conversions, other encodings, and unsupported buffer types. |
-| [Tags and links](../lib/fast_erb/tags.rb) | Assemble common HTML tags and string links with supported attributes in a new buffer. | Complex attributes, custom builders, and link blocks as applicable. |
+| [Tags and links](../lib/fast_erb/tags.rb) | Write supported attributes and integer dimensions directly. For block links with a plain string URL, prepare keys before Rails captures the block. | Custom builders, unsupported keys and nonstandard URL handling. |
+| [Image calls](../lib/fast_erb/image_call.rb) | Compile fixed attributes once. The [runtime](../lib/fast_erb/images.rb) resolves the current source and applies live defaults. | Dynamic options, unsupported source expressions and helper overrides. |
 | [Routes](../lib/fast_erb/paths.rb) | Reuse the literal prefix before a single terminal parameter. Numeric IDs can skip segment escaping. | Other route shapes use the original formatter. Non-numeric values still use Rails' segment escaper. |
 | [Numbers](../lib/fast_erb/numbers.rb) | Reuse verified, immutable formatting rules for common currency, precision, percentage, and delimiter calls. | Unsupported options, custom backends, unusual formats, and non-finite numbers. |
 | [Dates](../lib/fast_erb/dates.rb) and [translations](../lib/fast_erb/translations.rb) | Use verified date formats and plain text entries from the current Simple backend. | HTML keys, interpolation, custom localization, or incompatible catalogs. |

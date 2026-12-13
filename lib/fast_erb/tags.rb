@@ -32,6 +32,8 @@ module FastErb
       return unless TagHelper::PRE_CONTENT_STRINGS.default_proc&.source_location&.first&.end_with?("/helpers/tag_helper.rb")
 
       Builder.prepend(NativeTags)
+      return unless Hash.instance_method(:stringify_keys).source_location&.first&.end_with?("/core_ext/hash/keys.rb")
+      return unless Hash.instance_method(:transform_keys).source_location.nil? && Symbol.instance_method(:name).source_location.nil?
       return unless stock?(TagHelper, :content_tag, :ensure_valid_html5_tag_name, :tag_builder)
       return unless stock?(UrlHelper, :link_to, :url_target, :convert_options_to_data_attributes, :link_to_remote_options?)
 
@@ -81,6 +83,7 @@ module FastErb
         view.method(:link_to_remote_options?).owner == UrlHelper &&
         view.method(:url_target).owner == UrlHelper &&
         view.method(:url_for).owner == ActionView::RoutingUrlFor &&
+        view.method(:url_for).source_location&.first&.end_with?("/action_view/routing_url_for.rb") &&
         view.send(:tag_builder).instance_of?(Builder) &&
         Builder.instance_method(:content_tag_string).owner == NativeTags &&
         Builder.instance_method(:tag_options).owner == NativeTags &&
